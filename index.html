@@ -1,0 +1,3817 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>徹底攻略 データベーススペシャリスト 対話型学習アプリ（第5章・第6章）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-tint: #e7f0f3;
+      --tertiary: #785008;
+      --tertiary-tint: #f5e6c4;
+      --error: #b42318;
+      --error-tint: #fbeae8;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #2b6e52;
+      --positive-tint: #e5f1eb;
+      --warning: #d99000;
+      --warning-tint: #fdf3dc;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts (Japanese-optimized Briefing voice) */
+      --font-headline: 'Noto Serif JP', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans JP', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.01em;
+      --label-tracking: 0.06em;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header */
+    .dossier-header {
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-lg);
+    }
+
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: var(--label-tracking);
+    }
+
+    .header-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .app-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-sm) 0 0 0;
+      max-width: 65ch;
+      line-height: 1.5;
+    }
+
+    /* Stats summary strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .figure-card .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+
+    .figure-card .sub {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 600;
+      margin-top: var(--space-xs);
+    }
+
+    /* Textbook Roadmap Shelf (All 9 Chapters overview) */
+    .roadmap-panel {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .roadmap-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .roadmap-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .roadmap-chip {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .roadmap-chip:hover {
+      background: var(--surface-container-high);
+    }
+
+    .roadmap-chip.is-available {
+      border-color: var(--secondary);
+    }
+
+    .roadmap-chip.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .roadmap-chip.is-locked {
+      opacity: 0.72;
+    }
+
+    .roadmap-chip-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .roadmap-chip-name {
+      font-size: var(--label-size);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .roadmap-notice {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--warning);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: none;
+    }
+
+    .roadmap-notice.is-visible {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Main Workspace Switcher */
+    .control-bar {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      gap: var(--space-xs);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .seg-btn.is-mode-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    /* Contextual Back-and-Forth Return Bar */
+    .return-bar {
+      display: none;
+      background: var(--tertiary-tint);
+      border: 1px solid var(--tertiary);
+      border-left: 4px solid var(--primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .return-bar.is-visible {
+      display: flex;
+    }
+
+    .return-bar-text {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Workspace 2-column for Explanation Mode */
+    .study-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .toc-aside {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .toc-header {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm) 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .toc-item-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .toc-item-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .toc-item-btn.is-done {
+      border-left: 3px solid var(--positive);
+    }
+
+    .toc-num {
+      font-family: var(--font-label);
+      color: var(--secondary);
+      margin-right: var(--space-xs);
+    }
+
+    .toc-done-mark {
+      color: var(--positive);
+      font-family: var(--font-label);
+      font-weight: 700;
+    }
+
+    /* Explanation Sections */
+    .explanation-flow {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+
+    .chapter-banner {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .chapter-banner-kicker {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      margin-bottom: var(--space-sm);
+    }
+
+    .chapter-banner h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      margin: 0 0 var(--space-xs) 0;
+      line-height: 1.25;
+    }
+
+    .chapter-banner p {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+    }
+
+    .lesson-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .lesson-card.is-highlighted {
+      box-shadow: 0 0 0 3px var(--primary-container);
+    }
+
+    .lesson-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    .lesson-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+
+    .lesson-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .lesson-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-pill.is-checked {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .prose-block {
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .prose-block p {
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .prose-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .prose-block strong {
+      color: var(--on-surface);
+      background: var(--tertiary-tint);
+      padding: 0 var(--space-xs);
+      border-radius: var(--badge-radius);
+    }
+
+    /* Textbook Side-Note Callouts (側注アイコン風) */
+    .sidenotes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .sidenote {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      padding: var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    .sidenote-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      padding: 2px var(--space-sm);
+      border-radius: var(--badge-radius);
+      margin-bottom: var(--space-xs);
+    }
+
+    .sidenote-tag.tip { background: var(--primary-container); color: var(--on-primary-container); }
+    .sidenote-tag.term { background: var(--secondary-tint); color: var(--secondary); }
+    .sidenote-tag.past { background: var(--tertiary-tint); color: var(--tertiary); }
+    .sidenote-tag.adv { background: var(--positive-tint); color: var(--positive); }
+
+    /* Section Summary Checklist (節末□□□) */
+    .checklist-box {
+      background: var(--secondary-tint);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .checklist-box-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .checklist-box ul {
+      margin: 0;
+      padding-left: var(--space-lg);
+    }
+
+    .checklist-box li {
+      margin-bottom: var(--space-xs);
+      font-weight: 500;
+    }
+
+    /* Comparison Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-container-low);
+      font-size: var(--label-size);
+    }
+
+    table.data-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-weight: 700;
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+    }
+
+    table.data-table td {
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* SVG Diagram Containers */
+    .diagram-box {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Interactive Mini-Labs inside Explanations */
+    .lab-panel {
+      container-type: inline-size;
+      background: var(--background);
+      border: 1.5px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    .lab-badge {
+      background: var(--secondary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+
+    .lab-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .field-input, .field-select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      width: 100%;
+    }
+
+    .field-select {
+      padding-right: var(--space-lg);
+    }
+
+    .range-input {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+
+    .lab-output {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr) 110px;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-bottom: var(--space-sm);
+    }
+
+    .bar-track {
+      height: 16px;
+      background: var(--surface-container);
+      border-radius: var(--badge-radius);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .bar-fill.is-warn { background: var(--data-4); }
+    .bar-fill.is-good { background: var(--data-3); }
+    .bar-fill.is-gold { background: var(--data-2); }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-sm);
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .status-chip.ok { background: var(--positive-tint); color: var(--positive); }
+    .status-chip.ng { background: var(--error-tint); color: var(--error); }
+    .status-chip.mid { background: var(--warning-tint); color: var(--tertiary); }
+
+    .code-box {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    .pk-line {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+      font-weight: 700;
+    }
+
+    .fk-line {
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    /* Quiz Mode */
+    .quiz-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .quiz-toolbar {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .quiz-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .q-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .q-card.is-correct { border-left: 5px solid var(--positive); }
+    .q-card.is-wrong { border-left: 5px solid var(--error); }
+    .q-card.is-focused { box-shadow: 0 0 0 3px var(--primary-container); }
+
+    .q-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .q-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: 2px var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+
+    .q-tag.textbook { background: var(--primary-container); color: var(--on-primary-container); }
+    .q-tag.original-am { background: var(--secondary-tint); color: var(--secondary); }
+    .q-tag.original-pm { background: var(--tertiary-tint); color: var(--tertiary); }
+
+    .q-source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .q-prompt {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      min-height: 44px;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+    }
+
+    .option-btn.is-selected {
+      background: var(--secondary-tint);
+      border-color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .option-btn.is-right {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    .option-key {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    .q-feedback {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .q-verdict {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .q-verdict.ok { color: var(--positive); }
+    .q-verdict.ng { color: var(--error); }
+
+    .q-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .empty-state {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+    }
+
+    .footer-note {
+      border-top: var(--section-rule);
+      padding-top: var(--space-md);
+      margin-top: var(--space-lg);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .hidden-panel { display: none !important; }
+
+    /* Inline JSON import helper */
+    .import-drawer {
+      display: none;
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      gap: var(--space-sm);
+      flex-direction: column;
+    }
+
+    .import-drawer.is-visible { display: flex; }
+
+    .import-textarea {
+      width: 100%;
+      min-height: 90px;
+      padding: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+
+    /* Container & Mobile Responsive */
+    @container (max-width: 520px) {
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .header-layout {
+        grid-template-columns: 1fr;
+      }
+      .study-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .stats-strip {
+        grid-template-columns: 1fr;
+      }
+      .lesson-card, .q-card, .chapter-banner {
+        padding: var(--space-md);
+      }
+      .control-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .seg-control {
+        width: 100%;
+      }
+      .seg-btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Dossier Header -->
+    <header class="dossier-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">徹底攻略 DBスペシャリスト 2026</span>
+          <span class="dossier-meta">INTERACTIVE STUDY WORKSPACE // CH.05 &amp; CH.06</span>
+        </div>
+        <span class="dossier-meta" id="save-status-label">進捗記録：準備中</span>
+      </div>
+
+      <div class="header-layout">
+        <div>
+          <h1 class="app-title">データベーススペシャリスト 対話型学習ノート</h1>
+          <p class="standfirst">
+            第5章「DBMS」と第6章「概念設計・設計実装」を、触って試せる解説と「過去問＋オリジナル問題」の相互往復で楽しくマスター。
+          </p>
+        </div>
+
+        <div class="stats-strip" aria-label="全体の学習進捗">
+          <div class="figure-card">
+            <span class="label">解説チェック</span>
+            <div class="value" id="stat-sections-read">0 / 11</div>
+            <div class="sub" id="stat-sections-pct">進捗 0%</div>
+          </div>
+          <div class="figure-card">
+            <span class="label">問題正答数</span>
+            <div class="value" id="stat-quiz-score">0 / 24</div>
+            <div class="sub" id="stat-quiz-acc">回答 0問</div>
+          </div>
+          <div class="figure-card">
+            <span class="label">連続正解</span>
+            <div class="value" id="stat-streak">0</div>
+            <div class="sub" id="stat-bookmark-count">要復習 0問</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Textbook 9-Chapter Roadmap -->
+      <div class="roadmap-panel" style="margin-top: var(--space-md);">
+        <div class="roadmap-head">
+          <span class="roadmap-title">教科書 全体ロードマップ（1冊の体系と現在の対応範囲）</span>
+          <span class="dossier-meta">まずは重点分野の第5章・第6章から攻略</span>
+        </div>
+        <div class="roadmap-grid" id="roadmap-grid">
+          <button type="button" class="roadmap-chip is-locked" onclick="previewChapterRoadmap(1)">
+            <span class="roadmap-chip-num"><span>CH.01</span><span>予定</span></span>
+            <span class="roadmap-chip-name">DBとは・分析基盤</span>
+          </button>
+          <button type="button" class="roadmap-chip is-locked" onclick="previewChapterRoadmap(2)">
+            <span class="roadmap-chip-num"><span>CH.02</span><span>予定</span></span>
+            <span class="roadmap-chip-name">基礎理論・正規化</span>
+          </button>
+          <button type="button" class="roadmap-chip is-locked" onclick="previewChapterRoadmap(3)">
+            <span class="roadmap-chip-num"><span>CH.03</span><span>予定</span></span>
+            <span class="roadmap-chip-name">DB設計アプローチ</span>
+          </button>
+          <button type="button" class="roadmap-chip is-locked" onclick="previewChapterRoadmap(4)">
+            <span class="roadmap-chip-num"><span>CH.04</span><span>予定</span></span>
+            <span class="roadmap-chip-name">SQL実践</span>
+          </button>
+          <button type="button" id="road-ch5" class="roadmap-chip is-available is-active" onclick="selectChapter(5)">
+            <span class="roadmap-chip-num"><span>CH.05</span><span>収録</span></span>
+            <span class="roadmap-chip-name">DBMSの仕組み</span>
+          </button>
+          <button type="button" id="road-ch6" class="roadmap-chip is-available" onclick="selectChapter(6)">
+            <span class="roadmap-chip-num"><span>CH.06</span><span>収録</span></span>
+            <span class="roadmap-chip-name">概念設計・実装</span>
+          </button>
+          <button type="button" class="roadmap-chip is-locked" onclick="previewChapterRoadmap(7)">
+            <span class="roadmap-chip-num"><span>CH.07</span><span>予定</span></span>
+            <span class="roadmap-chip-name">論理・物理設計</span>
+          </button>
+          <button type="button" class="roadmap-chip is-locked" onclick="previewChapterRoadmap(8)">
+            <span class="roadmap-chip-num"><span>CH.08</span><span>予定</span></span>
+            <span class="roadmap-chip-name">セキュリティ</span>
+          </button>
+          <button type="button" class="roadmap-chip is-locked" onclick="previewChapterRoadmap(9)">
+            <span class="roadmap-chip-num"><span>CH.09</span><span>予定</span></span>
+            <span class="roadmap-chip-name">最新技術・NoSQL</span>
+          </button>
+        </div>
+        <div class="roadmap-notice" id="roadmap-notice">
+          <span id="roadmap-notice-text"></span>
+          <button type="button" class="btn btn-sm" onclick="closeRoadmapNotice()">閉じる</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Chapter & Mode Control Bar -->
+    <section class="control-bar" aria-label="章と学習モードの切替">
+      <div class="control-group">
+        <span class="control-label">CHAPTER</span>
+        <div class="seg-control" role="group" aria-label="学習する章を選択">
+          <button type="button" id="btn-ch5" class="seg-btn is-active" onclick="selectChapter(5)">
+            第5章：DBMS
+          </button>
+          <button type="button" id="btn-ch6" class="seg-btn" onclick="selectChapter(6)">
+            第6章：設計・実装
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">MODE</span>
+        <div class="seg-control" role="group" aria-label="解説または問題を選択">
+          <button type="button" id="btn-mode-explain" class="seg-btn is-mode-active" onclick="selectMode('explain')">
+            <i data-lucide="book-open" aria-hidden="true"></i>
+            解説を読む・触る
+          </button>
+          <button type="button" id="btn-mode-quiz" class="seg-btn" onclick="selectMode('quiz')">
+            <i data-lucide="pen-tool" aria-hidden="true"></i>
+            問題を解く
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <button type="button" class="btn btn-sm" onclick="exportProgress()">記録保存(JSON)</button>
+        <button type="button" class="btn btn-sm" onclick="toggleImportDrawer()">記録読込</button>
+        <button type="button" id="btn-reset-all" class="btn btn-sm" onclick="handleResetProgress(this)">学習記録をリセット</button>
+      </div>
+    </section>
+
+    <!-- JSON Import Drawer -->
+    <div class="import-drawer" id="import-drawer">
+      <label class="field-label" for="import-json-input">保存した学習記録JSONを貼り付けて復元（GitHub Pagesでの引き継ぎ用）</label>
+      <textarea id="import-json-input" class="import-textarea" aria-label="学習記録JSON"></textarea>
+      <div class="control-group">
+        <button type="button" class="btn btn-primary btn-sm" onclick="applyImportedProgress()">JSONから復元する</button>
+        <button type="button" class="btn btn-sm" onclick="toggleImportDrawer()">キャンセル</button>
+        <span class="dossier-meta" id="import-status-msg"></span>
+      </div>
+    </div>
+
+    <!-- Contextual Return Bar (Back-and-Forth Jump Memory) -->
+    <div class="return-bar" id="return-bar">
+      <span class="return-bar-text" id="return-bar-text"></span>
+      <div class="control-group">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-return-origin" onclick="returnToOrigin()">
+          元の問題に戻る
+        </button>
+        <button type="button" class="btn btn-sm" onclick="dismissReturnBar()">閉じる</button>
+      </div>
+    </div>
+
+    <!-- ==================== EXPLANATION MODE ==================== -->
+    <main id="view-explain" class="study-grid">
+      <aside class="toc-aside" aria-label="章の目次">
+        <h2 class="toc-header">
+          <span id="toc-chapter-label">第5章 目次</span>
+          <span id="toc-progress-badge">0/6</span>
+        </h2>
+        <ul class="toc-list" id="toc-list"></ul>
+        <div style="margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--outline-variant);">
+          <button type="button" class="btn btn-secondary btn-sm" style="width: 100%;" onclick="jumpToChapterQuiz()">
+            この章の問題を全部解く →
+          </button>
+        </div>
+      </aside>
+
+      <!-- CHAPTER 5 EXPLANATIONS -->
+      <div id="explain-ch5" class="explanation-flow">
+        <div class="chapter-banner">
+          <span class="chapter-banner-kicker">CHAPTER 05 // DBMSの仕組みと同時実行・回復・分散</span>
+          <h2>第5章：DBMS（データベース管理システム）</h2>
+          <p>
+            近年、データベーススペシャリスト試験の午後問題（科目B）でも出題比率が大きく伸びている最重要パート。「暗記」ではなく、DBMSの中でメモリ・ディスク・ログがどう動くかをイメージすると、午前Ⅱも午後問題も一気に解けるようになります！
+          </p>
+        </div>
+
+        <!-- 5-1-1 & 5-1-5 -->
+        <article class="lesson-card" id="sec-5-1-1">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">5-1-1 / 5-1-5</span>
+              <h3 class="lesson-title">DBMSの三大機能とハードウェアの基礎</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-5-1-1" onclick="toggleSectionCheck('sec-5-1-1')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(5, 'sec-5-1-1')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              DBMS（Data Base Management System）は、アプリケーションやユーザと記憶装置の間に入り、データを安全かつ高速にさばく司令塔です。DBMSが担う<strong>三大機能</strong>は次の3つです。
+            </p>
+            <p>
+              ① <strong>メタデータ管理</strong>：「どのテーブルにどんな列があり、どこにインデックスが張られているか」という“データに関するデータ（メタデータ＝3層スキーマの定義情報）”を<strong>データディクショナリ</strong>に格納・管理します。<br>
+              ② <strong>質問処理</strong>：受け取ったSQLを構文的・意味的に解釈し、最も速くデータを取り出せるアクセス計画を<strong>クエリオプティマイザ</strong>が選びます。<br>
+              ③ <strong>トランザクション管理</strong>：一連の読み書きをひとまとまり（トランザクション）として扱い、同時実行の交通整理や障害からの復旧を行います。
+            </p>
+            <p>
+              ハードウェアとの関係も鉄則があります。すべてのプログラムやデータは、<strong>必ずメモリ（主記憶）にいったん格納されてからCPUで実行</strong>されます。ただしメモリは電源が切れると消えるため、永続保存にはHDDやSSDなどの<strong>ストレージ（補助記憶装置）</strong>が不可欠です。
+            </p>
+          </div>
+
+          <!-- SVG Diagram: DBMS Three Functions & Dictionary -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 720 210" width="100%" style="max-width: 720px; display: block;" aria-hidden="true">
+              <rect x="10" y="20" width="150" height="170" rx="4" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="85" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">アプリ / ユーザ</text>
+              <text x="85" y="75" text-anchor="middle" font-size="11" fill="var(--on-surface-variant)">SQL問合せ</text>
+              <rect x="28" y="95" width="114" height="32" rx="3" fill="var(--surface-container-low)" stroke="var(--secondary)"/>
+              <text x="85" y="115" text-anchor="middle" font-size="11" font-weight="600" fill="var(--secondary)">SELECT / UPDATE</text>
+
+              <path d="M165 105 L205 105" stroke="var(--outline)" stroke-width="2" marker-end="url(#arrow)"/>
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)"/>
+                </marker>
+              </defs>
+
+              <rect x="210" y="10" width="300" height="190" rx="6" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="360" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="var(--secondary)">DBMS 三大機能（メモリ上で動作）</text>
+
+              <rect x="228" y="48" width="264" height="40" rx="3" fill="var(--tertiary-tint)" stroke="var(--tertiary)"/>
+              <text x="360" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">① メタデータ管理（データディクショナリ）</text>
+              <text x="360" y="81" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">外部・概念・内部スキーマ定義、権限、監査情報</text>
+
+              <rect x="228" y="98" width="264" height="40" rx="3" fill="var(--secondary-tint)" stroke="var(--secondary)"/>
+              <text x="360" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">② 質問処理（クエリオプティマイザ）</text>
+              <text x="360" y="131" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">アクセス経路・コスト見積りの最適化</text>
+
+              <rect x="228" y="148" width="264" height="40" rx="3" fill="var(--positive-tint)" stroke="var(--positive)"/>
+              <text x="360" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">③ トランザクション管理</text>
+              <text x="360" y="181" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">同時実行制御（ロック）・障害回復</text>
+
+              <path d="M515 105 L555 105" stroke="var(--outline)" stroke-width="2" marker-end="url(#arrow)"/>
+
+              <rect x="560" y="20" width="150" height="170" rx="4" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="635" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">ストレージ</text>
+              <text x="635" y="65" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">HDD / Flash SSD</text>
+              <rect x="578" y="82" width="114" height="38" rx="3" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="635" y="105" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">テーブル実体</text>
+              <rect x="578" y="130" width="114" height="38" rx="3" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="635" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface)">索引 / ログ</text>
+            </svg>
+            <div class="diagram-caption">図：DBMSの三大機能とデータディクショナリ・ストレージの役割分担</div>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag term">用語：データディクショナリ</span>
+              <p style="margin: 0;">テーブルの「行データ」や「インデックスの中身」そのものは格納されません。格納されるのはあくまで<strong>スキーマ定義情報・ユーザ権限・監査情報</strong>です（H22春午前Ⅱ頻出のひっかけポイント！）。</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag adv">発展：商用 vs オープンソース</span>
+              <p style="margin: 0;">OracleではSYSTEM表領域にデータディクショナリを格納します。大規模向けのOracle / SQL Serverと、手軽なMySQL / PostgreSQLなど用途に応じて選択します。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（5-1-1 / 5-1-5）</h4>
+            <ul>
+              <li>DBMSの三大機能は「メタデータ管理」「質問処理」「トランザクション管理」。</li>
+              <li>メタデータ（スキーマ定義情報）はデータディクショナリに格納される。</li>
+              <li>プログラムもデータもいったんメモリに読み込んでから実行され、永続保存にストレージを使う。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5-1-2 & 5-1-3 -->
+        <article class="lesson-card" id="sec-5-1-2">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">5-1-2 / 5-1-3</span>
+              <h3 class="lesson-title">インデックスの構造と性能設計（クラスタ化の罠）</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-5-1-2" onclick="toggleSectionCheck('sec-5-1-2')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(5, 'sec-5-1-2')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              本の巻末索引のように、テーブルとは別領域に「検索キーの値 ＋ レコード格納場所への<strong>ポインタ（記憶装置のアドレス）</strong>」のペアを用意するのが<strong>インデックス（索引）</strong>です。
+            </p>
+            <p>
+              代表的なデータ構造は3つ（＋全文検索用の転置インデックス）です：
+              <br>• <strong>B木（B+木／B*木）</strong>：1つの根から2つ以上に分岐し、<strong>根から葉までの高さがすべて等しいバランス木</strong>。範囲検索（BETWEEN等）にも強く最も一般的。
+              <br>• <strong>ビットマップ</strong>：性別や区分など値の種類（カーディナリティ）が少ない列に有効。ビット演算で高速に絞り込める。
+              <br>• <strong>ハッシュ</strong>：キー値をハッシュ関数で変換し、完全一致検索（`=`）を超高速に行う。範囲検索には不向き。
+              <br>• <strong>転置インデックス</strong>：検索エンジンで使われ、単語ごとに出現位置の一覧を格納しAND/OR検索を高速化。
+            </p>
+            <p>
+              ただし<strong>万能薬ではありません！</strong> SELECTは速くなりますが、INSERT・UPDATE・DELETEのたびに<strong>インデックスの再構成が必要になり更新処理が遅くなる</strong>ため、更新頻度やデータ量を見極めて必要十分に設定します。
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>索引の種類</th>
+                  <th>1表に作れる数</th>
+                  <th>物理的なデータの並び</th>
+                  <th>試験での注目ポイント（午後対策）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>クラスタ化インデックス</strong></td>
+                  <td class="num-cell">最大 1 つ</td>
+                  <td>キー値の順にテーブル行自体を物理配置</td>
+                  <td>隣接キーが同一データページに集まりやすく（クラスタ性が高い）、範囲検索でページ読込回数を劇的に削減。通常は主キーに設定。</td>
+                </tr>
+                <tr>
+                  <td><strong>非クラスタ化インデックス</strong></td>
+                  <td class="num-cell">複数可</td>
+                  <td>テーブル本体とは独立した索引ページ</td>
+                  <td>クラスタ性が低い索引を経由すると、行アクセスがランダムI/Oになり、ヒット率が高いときは<strong>表検索（フルスキャン）の方が高速</strong>な場合がある！</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag tip">勉強のコツ：2段階アクセス</span>
+              <p style="margin: 0;">索引検索は「① 索引データページを読む → ② ポインタ先のテーブルデータページを読む」の2段階！ 対象行が多いのに索引を使うと、かえってページ読込が増えて遅くなります。</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag past">過去問チェック</span>
+              <p style="margin: 0;">5-5-2（PJ稼働管理システム）や令和7年秋午後Ⅰ問3など、クラスタ性の高い/低い索引でのページ読込回数計算は科目Bの定番です。なお「テーブルの1行は複数のブロックに分けて格納されない」点も押さえよう。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（5-1-2 / 5-1-3）</h4>
+            <ul>
+              <li>インデックスはB木・ビットマップ・ハッシュ・転置インデックスがあり、キー重複を許す非ユニークインデックスもある。</li>
+              <li>更新時の再構築コストがあるため、更新頻度と検索効果のバランスを見て設定する。</li>
+              <li>クラスタ化インデックスは1表に1つまで。テーブルの1行は複数ブロックに分割格納されない。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5-1-4 -->
+        <article class="lesson-card" id="sec-5-1-4">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">5-1-4</span>
+              <h3 class="lesson-title">テーブルの結合アルゴリズムと計算量</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-5-1-4" onclick="toggleSectionCheck('sec-5-1-4')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(5, 'sec-5-1-4')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              <code>SELECT * FROM A INNER JOIN B ON A.X = B.X</code> のように2表を結合するとき、DBMSは裏側でどのアルゴリズムを使うか選んでいます。試験で問われる4方式をキャラクターで覚えましょう！
+            </p>
+            <p>
+              ① <strong>入れ子ループ法（ネストループ法）</strong>：A表の1行ごとにB表の全行を総当たりで比較する二重ループ方式。A表がM行・B表がN行なら <strong>M×N回</strong>（同数 $n$ 行なら計算量 <strong>O(n<sup>2</sup>)</strong>）。小規模なら単純ですが、行数が増えると爆発的に遅くなります。<br>
+              ② <strong>マージジョイン法</strong>：あらかじめ両表の結合列をソートしておき、上からジッパーを閉めるように順に突合します（おおむね <strong>O(n log n)</strong>）。<br>
+              ③ <strong>ハッシュジョイン法（ハッシュ法）</strong>：結合列にハッシュ関数を適用してハッシュ表を作り、ハッシュ値同士で高速に一致を探します（平均 <strong>O(n)</strong>）。<br>
+              ④ <strong>セミジョイン法</strong>：ネットワーク越しに離れた<strong>分散データベース</strong>専用！ テーブル丸ごとではなく<strong>結合に必要な属性（結合列）だけ先に相手DBへ転送</strong>し、一致したものだけ戻して最終結合することで通信量を劇的に減らします。
+            </p>
+          </div>
+
+          <!-- Interactive Lab 1: Join Algorithm Simulator -->
+          <div class="lab-panel" id="lab-join">
+            <div class="lab-header">
+              <div>
+                <span class="lab-badge">LAB 01 // 体験シミュレータ</span>
+                <h4 class="lab-title" style="margin-top: var(--space-xs);">テーブル結合アルゴリズム コスト比較</h4>
+              </div>
+              <span class="dossier-meta">行数を動かして O(n<sup>2</sup>) の爆発を体感しよう</span>
+            </div>
+
+            <div class="lab-controls">
+              <div class="field-group">
+                <label class="field-label" for="join-rows-slider">各テーブルの行数 n：<span id="join-rows-val">5,000</span> 行</label>
+                <input type="range" id="join-rows-slider" class="range-input" min="100" max="50000" step="100" value="5000" oninput="updateJoinLabFromSlider(this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="join-rows-num">行数 n を数値で指定（100〜50,000）</label>
+                <input type="number" id="join-rows-num" class="field-input" min="100" max="50000" step="100" value="5000" oninput="updateJoinLabFromNumber(this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="join-env-select">実行環境</label>
+                <select id="join-env-select" class="field-select" onchange="renderJoinLab()">
+                  <option value="local">単一データベース（通常結合）</option>
+                  <option value="distributed">分散データベース（ネットワーク転送あり）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="lab-output" id="join-lab-output">
+              <div class="bar-row">
+                <span class="field-label">入れ子ループ法 O(n<sup>2</sup>)</span>
+                <div class="bar-track"><div class="bar-fill is-warn" id="bar-nested" style="width: 100%;"></div></div>
+                <span class="num-cell" id="val-nested">25,000,000 回</span>
+              </div>
+              <div class="bar-row">
+                <span class="field-label">マージジョイン法 O(n log n)</span>
+                <div class="bar-track"><div class="bar-fill is-gold" id="bar-merge" style="width: 12%;"></div></div>
+                <span class="num-cell" id="val-merge">61,439 回</span>
+              </div>
+              <div class="bar-row">
+                <span class="field-label">ハッシュジョイン法 O(n)</span>
+                <div class="bar-track"><div class="bar-fill is-good" id="bar-hash" style="width: 4%;"></div></div>
+                <span class="num-cell" id="val-hash">10,000 回</span>
+              </div>
+              <p id="join-lab-comment" style="margin: var(--space-sm) 0 0 0; font-size: var(--label-size); color: var(--secondary); font-weight: 600;"></p>
+            </div>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag adv">発展：一般的な速度順</span>
+              <p style="margin: 0;">一般的には <strong>入れ子ループ法 ＜ マージジョイン法 ＜ ハッシュジョイン法</strong> の順で高速になります。セミジョイン法とハッシュ法を組み合わせた「ハッシュセミジョイン法」もあります。</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag past">過去問チェック</span>
+              <p style="margin: 0;">午前Ⅱの大定番！入れ子ループ法（H24, H27, H29, H31, R03秋問15）とセミジョイン法（H25, H31, R02）は繰り返し出題されています。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（5-1-4）</h4>
+            <ul>
+              <li>入れ子ループ法は全行を掛け合わせるため計算量は O(n<sup>2</sup>)。</li>
+              <li>セミジョイン法は分散データベースで使われ、結合列だけを先に転送して通信量を削減する。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5-2-1 & 5-2-2 -->
+        <article class="lesson-card" id="sec-5-2-1">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">5-2-1 / 5-2-2</span>
+              <h3 class="lesson-title">トランザクション・ACID特性・ロックとデッドロック</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-5-2-1" onclick="toggleSectionCheck('sec-5-2-1')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(5, 'sec-5-2-1')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              Aさんの口座から3,000円を引き落とし、Bさんの口座へ3,000円を振り込む処理は、「引落しだけ成功して入金が失敗」では大惨事になります。このように<strong>これ以上分けられない一連の処理単位</strong>が<strong>トランザクション</strong>です。すべて確定するのが<strong>コミット（COMMIT）</strong>、完全に元へ戻すのが<strong>ロールバック（ROLLBACK）</strong>、途中まで戻せる目印が<strong>セーブポイント</strong>です。
+            </p>
+            <p>
+              トランザクションが満たすべき4性質（<strong>ACID特性</strong>）：
+              <br>• <strong>原子性（Atomicity）</strong>：All or Nothing（全部実行か全部取消か）。
+              <br>• <strong>一貫性（Consistency）</strong>：実行前後でデータの整合性ルールが崩れない。
+              <br>• <strong>独立性（Isolation）</strong>：複数トランザクションを同時実行しても互いに干渉せず、結果は直列実行と同じ（<strong>直列化可能：Serializability</strong>）になる。
+              <br>• <strong>耐久性（Durability）</strong>：一度コミットしたデータは、その後に障害が起きても失われない。
+            </p>
+            <p>
+              一貫性と独立性を守るための交通整理が<strong>排他制御（ロック）</strong>です。他の参照は許すが更新は止める<strong>共有ロック</strong>と、読み書き両方を独占する<strong>専有ロック</strong>（参照時に掛けるときは <code>FOR UPDATE</code> 句）を使い、必要なロックをすべて取り終えてから順に解放する<strong>2相ロック（2PL）</strong>で直列化可能性を保証します。
+            </p>
+            <p>
+              しかしロックには罠があります。T1が資源Aを持ってBを待ち、T2が資源Bを持ってAを待つと、永遠に動きが止まる<strong>デッドロック</strong>が発生します。DBMSはトランザクション同士の待ち関係を有向グラフにした<strong>待ちグラフ（Wait-for Graph）</strong>を作り、<strong>ループ（閉路）ができたことを検出</strong>して一方をロールバックさせます。
+            </p>
+          </div>
+
+          <!-- SVG Diagram: Wait-for Graph -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 680 150" width="100%" style="max-width: 680px; display: block;" aria-hidden="true">
+              <rect x="20" y="35" width="130" height="75" rx="6" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="85" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="var(--secondary)">T1</text>
+              <text x="85" y="88" text-anchor="middle" font-size="11" fill="var(--on-surface)">在庫Aを専有ロック中</text>
+
+              <rect x="260" y="35" width="130" height="75" rx="6" fill="var(--tertiary-tint)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="325" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="var(--tertiary)">T2</text>
+              <text x="325" y="88" text-anchor="middle" font-size="11" fill="var(--on-surface)">在庫Bを専有ロック中</text>
+
+              <path d="M154 55 C 190 25, 220 25, 254 55" fill="none" stroke="var(--error)" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="205" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="var(--error)">在庫Bの解放待ち</text>
+
+              <path d="M254 92 C 220 122, 190 122, 154 92" fill="none" stroke="var(--error)" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="205" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="var(--error)">在庫Aの解放待ち</text>
+
+              <rect x="430" y="28" width="230" height="92" rx="4" fill="var(--error-tint)" stroke="var(--error)"/>
+              <text x="545" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--error)">待ちグラフに閉路（ループ）検出！</text>
+              <text x="545" y="76" text-anchor="middle" font-size="11" fill="var(--on-surface)">→ デッドロックと判定</text>
+              <text x="545" y="96" text-anchor="middle" font-size="11" fill="var(--on-surface-variant)">対策：取得順序の統一 / FOR UPDATE / TS制御</text>
+            </svg>
+            <div class="diagram-caption">図：待ちグラフによるデッドロック検出（閉路＝ループの発生）</div>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag past">午後試験ワザ：最終更新TS列</span>
+              <p style="margin: 0;">科目B（午後）では、SELECT時はロックせず「最終更新TS（タイムスタンプ）列」も読み、UPDATEのWHERE句に <code>AND 最終更新TS = :取得値</code> を付ける楽観的排他制御もよく問われます！</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag term">用語：時刻印アルゴリズム</span>
+              <p style="margin: 0;">ロックではなくトランザクション開始時の時刻印（タイムスタンプ）で実行順序を制御し、デッドロックを防ぐ同時実行制御方式もあります。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（5-2-1 / 5-2-2）</h4>
+            <ul>
+              <li>ACID特性は「原子性」「一貫性」「独立性」「耐久性」の4つ。</li>
+              <li>2相ロックでは、必要なロックをすべて掛け終わってから解放する。</li>
+              <li>デッドロックの検出には「待ちグラフ」のループを使う。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5-2-3 -->
+        <article class="lesson-card" id="sec-5-2-3">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">5-2-3</span>
+              <h3 class="lesson-title">トランザクション分離レベル（隔離性水準）と3大異状</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-5-2-3" onclick="toggleSectionCheck('sec-5-2-3')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(5, 'sec-5-2-3')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              すべてのトランザクションを完全に直列化すると安全性は最高ですが、待ちが増えて性能が落ちます。そこでSQL標準では、安全度と並行性能のバランスを4段階の<strong>トランザクション分離レベル（隔離性水準）</strong>で選べるようになっています。
+            </p>
+            <p>
+              レベルが低いと発生する3つの有名な異状（現象）を見分けましょう：
+              <br>① <strong>ダーティリード</strong>：他トランザクションの<strong>まだコミットしていない変更途中データ</strong>を読んでしまう（もし相手がロールバックしたら幻のデータを見たことに！）。
+              <br>② <strong>アンリピータブルリード</strong>：同じ行を2回読み込む間に、他トランザクションが更新して<strong>コミット</strong>したため、1回目と2回目で値が変化する。
+              <br>③ <strong>ファントムリード</strong>：同じ条件で範囲検索を2回行う間に、他トランザクションが<strong>新規行を挿入（または削除）してコミット</strong>したため、2回目の検索で件数が増減する。
+            </p>
+          </div>
+
+          <!-- Interactive Lab 2: Isolation Level Matrix & Simulator -->
+          <div class="lab-panel" id="lab-isolation">
+            <div class="lab-header">
+              <div>
+                <span class="lab-badge">LAB 02 // インタラクティブ実験室</span>
+                <h4 class="lab-title" style="margin-top: var(--space-xs);">分離レベル別：3大異状の発生シミュレータ</h4>
+              </div>
+              <span class="dossier-meta">レベルと現象を選んで挙動を確かめよう</span>
+            </div>
+
+            <div class="lab-controls">
+              <div class="field-group">
+                <label class="field-label" for="iso-level-select">トランザクション分離レベル</label>
+                <select id="iso-level-select" class="field-select" onchange="renderIsolationLab()">
+                  <option value="RU">1. READ UNCOMMITTED（最弱・最速）</option>
+                  <option value="RC">2. READ COMMITTED（多くのDBMSの標準）</option>
+                  <option value="RR" selected>3. REPEATABLE READ（繰返し読込保証）</option>
+                  <option value="SR">4. SERIALIZABLE（最強・直列化可能）</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="iso-anomaly-select">試す同時実行シナリオ（異状）</label>
+                <select id="iso-anomaly-select" class="field-select" onchange="renderIsolationLab()">
+                  <option value="dirty">① ダーティリード（未コミット値の読込）</option>
+                  <option value="nonrep" selected>② アンリピータブルリード（再読込で値変化）</option>
+                  <option value="phantom">③ ファントムリード（新規行の出現）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="lab-output" id="iso-lab-output"></div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（5-2-3）</h4>
+            <ul>
+              <li>4段階は弱い順に READ UNCOMMITTED → READ COMMITTED → REPEATABLE READ → SERIALIZABLE。</li>
+              <li>「ダーティリードは防ぐがアンリピータブルリードは起きる」のが READ COMMITTED。「アンリピータブルリードまで防ぐ」のが REPEATABLE READ。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5-3-1 & 5-3-2 -->
+        <article class="lesson-card" id="sec-5-3-1">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">5-3-1 / 5-3-2</span>
+              <h3 class="lesson-title">ログ・WAL・障害回復処理とバックアップ</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-5-3-1" onclick="toggleSectionCheck('sec-5-3-1')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(5, 'sec-5-3-1')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              メモリ上のデータ更新は、すぐにはディスクのDB本体に書き込まれず、チェックポイント等のタイミングでまとめて書かれます。では、もし途中で電源が落ちたら？ それを救うのが<strong>ログ（ジャーナル）</strong>です。
+            </p>
+            <p>
+              • <strong>更新前ログ（UNDO情報）</strong>：コミット<strong>前</strong>に障害が起きた未完了トランザクションを元に戻す（<strong>ロールバック</strong>）ために使う。<br>
+              • <strong>更新後ログ（REDO情報）</strong>：コミット<strong>後</strong>に障害が起き、ディスクへまだ反映されていなかった変更を再実行する（<strong>ロールフォワード</strong>）ために使う。<br>
+              • <strong>WAL（Write-Ahead Logging）</strong>：DB本体を更新する<strong>前に必ずログを書き出す</strong>鉄則。コミットした瞬間にログファイルは記憶装置へ確実に出力されます。
+            </p>
+            <p>
+              障害の種類は3つ：① <strong>トランザクション障害</strong>（プログラム異常等→ロールバック）、② <strong>ソフトウェア障害</strong>（OS/DBMS停止でメモリ消失→チェックポイント以降の完了済みをロールフォワード、未完了をロールバック）、③ <strong>ハードウェア障害</strong>（ディスク破損→フルバックアップ復元＋アーカイブ後ログでロールフォワード）。
+            </p>
+            <p>
+              バックアップの使い分けも超重要！ <strong>増分バックアップ</strong>は「前回のバックアップ（前日分）からの変更分＝<strong>その日の分だけ</strong>」を取るため取得が速い一方、復旧時はフル＋全増分を順に戻します。<strong>差分バックアップ</strong>は「前回の<strong>フルバックアップからの差をすべて</strong>」取るため、復旧はフル＋最新の差分1つで済みます。
+            </p>
+          </div>
+
+          <!-- Interactive Lab 3: WAL & Crash Recovery Trace -->
+          <div class="lab-panel" id="lab-wal">
+            <div class="lab-header">
+              <div>
+                <span class="lab-badge">LAB 03 // 障害回復トレース</span>
+                <h4 class="lab-title" style="margin-top: var(--space-xs);">WAL・UNDO / REDO 回復シミュレーション</h4>
+              </div>
+              <span class="dossier-meta">トランザクションの生死がどう回復されるか確認</span>
+            </div>
+
+            <div class="lab-controls">
+              <div class="field-group">
+                <label class="field-label" for="wal-case-select">障害シナリオを選択</label>
+                <select id="wal-case-select" class="field-select" onchange="renderWalLab()">
+                  <option value="tx_abort">ケース1：トランザクション障害（T1実行中にエラー）</option>
+                  <option value="sw_crash" selected>ケース2：ソフトウェア障害（T1コミット済・T2未コミットで停電）</option>
+                  <option value="hw_disk">ケース3：ハードウェア障害（ストレージ故障）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="lab-output" id="wal-lab-output"></div>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag past">過去問チェック：べき等性</span>
+              <p style="margin: 0;">回復処理中に再びクラッシュしてREDOをやり直すこともあります。<strong>REDOは「1回行っても複数回行っても結果が同じ」べき等（idempotent）性</strong>を持つ設計が重要です（付録問14）。</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag term">用語：チェックポイント</span>
+              <p style="margin: 0;">メモリ上の更新済みデータを定期的にディスクへ書き出し、ログに目印を残す仕組み。これのおかげで復旧時に古いログまで全部読み直す手間が省けます。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（5-3-1 / 5-3-2）</h4>
+            <ul>
+              <li>コミット前は更新前ログでロールバック（UNDO）、コミット後は更新後ログでロールフォワード（REDO）。</li>
+              <li>WALは「本体更新の前にログを書き出す」方式。</li>
+              <li>増分バックアップはその日分だけ、差分バックアップはフルバックアップとの差をすべて取る。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5-4-1 -->
+        <article class="lesson-card" id="sec-5-4-1">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">5-4-1</span>
+              <h3 class="lesson-title">分散データベース（透過性・2相コミット・CAP定理）</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-5-4-1" onclick="toggleSectionCheck('sec-5-4-1')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(5, 'sec-5-4-1')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              複数の拠点やサーバにデータを分散配置しても、利用者からは1つのデータベースのように扱える性質が<strong>透過性</strong>です。特に<strong>位置に対する透過性</strong>（どこにあるか意識不要）、<strong>分割に対する透過性</strong>（行や列で分割されていても意識不要）、<strong>複製に対する透過性</strong>（レプリカを意識不要）の3つが重要です。
+            </p>
+            <p>
+              複数DBにまたがる更新を全拠点で揃える仕組みが<strong>2相コミット（2PC）</strong>です。第1相で調停者（主サイト）が各DBMSに「コミットできるか？」と聞き、<strong>すべてのDBMSがOKと応答したときだけ第2相で全体をコミット</strong>します（1つでもNGなら全員ロールバック）。ただし、各DBMSがOKを返してから主サイトの最終指示が来るまでは、コミットもロールバックもできない<strong>セキュア状態</strong>になり、ここで主サイトが落ちると待機が長引く弱点があります。
+            </p>
+            <p>
+              また大規模分散ではデータを小さな塊（シャード）に分ける<strong>シャーディング</strong>（行で分ける水平分割／列で分ける垂直分割）やNoSQLも使われます。ここで押さえるのが<strong>CAP定理</strong>：分散システムでは<strong>一貫性（C）・可用性（A）・分断耐性（P）</strong>の3つのうち<strong>同時に最大2つまで</strong>しか満たせません。
+            </p>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag past">最新過去問：R07午後Ⅱ問1</span>
+              <p style="margin: 0;">令和7年午後Ⅱ問1では、コード決済の「決済DB」と「ポイントDB」間の2相コミット障害と回復手順（コミット準備ログの有無でロールフォワードかロールバックか判断）が出題されました！</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag adv">発展：ACID vs BASE</span>
+              <p style="margin: 0;">ネットワーク分断が起き得る分散環境では可用性を優先し、更新直後はノード間で一時的に差が出ても最終的に一致させる「結果整合性（BASE）」を採るNoSQLも多く使われます。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（5-4-1）</h4>
+            <ul>
+              <li>分散DBでは位置・分割・複製の透過性を満たす必要がある。</li>
+              <li>2相コミットでは全DBMSのコミット準備OK応答が揃って初めて全体コミット。準備応答後はセキュア状態になる。</li>
+              <li>CAP定理：一貫性(C)・可用性(A)・分断耐性(P)は同時に最大2つまで。</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <!-- CHAPTER 6 EXPLANATIONS -->
+      <div id="explain-ch6" class="explanation-flow hidden-panel">
+        <div class="chapter-banner">
+          <span class="chapter-banner-kicker">CHAPTER 06 // 概念設計・関係スキーマ・設計から実装へ</span>
+          <h2>第6章：概念設計＆設計・実装の実践</h2>
+          <p>
+            データベーススペシャリスト試験で「これまで一度も出題されなかったことがない」最重要分野がE-R図（概念データモデル）！ さらに設計したモデルを関係スキーマ（テーブル構造）・制約・容量見積りへ落とし込む「設計と実装のつながり」までを一気に体得しましょう。
+          </p>
+        </div>
+
+        <!-- 6-1-1 -->
+        <article class="lesson-card" id="sec-6-1-1">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">6-1-1</span>
+              <h3 class="lesson-title">データ中心アプローチと2つのモデリング手法</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-6-1-1" onclick="toggleSectionCheck('sec-6-1-1')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(6, 'sec-6-1-1')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              業務システムを作るとき、処理手順よりも「システムが扱うデータ」を主役にして実体関連モデル（E-R図）で整理するのが<strong>データ中心アプローチ（DOA：Data Oriented Approach）</strong>です。設計は大きく <strong>概念設計（概念データモデル） → 論理設計（論理データモデル） → 物理設計（物理データモデル）</strong> の3段階で進みます。
+            </p>
+            <p>
+              概念データモデル（E-R図）を作るときは、次の2つのアプローチを組み合わせて使います：
+              <br>① <strong>トップダウンアプローチ</strong>：「1. E-R図の作成（全体骨格） → 2. 属性の洗い出し → 3. 正規化（関係スキーマ作成）」。全体を見渡す力が必要で、<strong>科目B-2の合否を分ける</strong>重要手法です。
+              <br>② <strong>ボトムアップアプローチ</strong>：帳票や画面などの既存資料から「1. 属性の洗い出し → 2. 正規化 → 3. E-R図の作成」。機械的に整理しやすい手法です。
+            </p>
+            <p>
+              また、単独では存在できない<strong>弱実体（Weak Entity）</strong>（例：「注文」にぶら下がる「注文明細」）は、親の主キーを引き継いだ<strong>複合主キー</strong>になります。組織の上位・下位や部品表のような<strong>階層構造</strong>は、同じエンティティタイプ自身にリレーションシップ（再帰的関連）を引いて、親の主キーを子の外部キーに持ちます。
+            </p>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag term">用語：DOAとCRUD分析</span>
+              <p style="margin: 0;">データ（E-R図）とプロセス（機能）を結び付けるのが<strong>CRUD分析</strong>（Create / Read / Update / Deleteの対応表）。論理設計の定番ツールです！</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag tip">勉強のコツ：アプローチの使い分け</span>
+              <p style="margin: 0;">午後Ⅱの長文問題では、業務説明文を読むときはトップダウン的に箱と線をイメージし、伝票や表が出たらボトムアップ的に属性を抜き出すハイブリッドが最強です。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（6-1-1）</h4>
+            <ul>
+              <li>DOAでは対象世界をデータに着目してE-R図で整理し、概念設計→論理設計→物理設計へ進む。</li>
+              <li>概念設計はトップダウン（E-R図→属性→正規化）とボトムアップ（属性→正規化→E-R図）を組み合わせる。</li>
+              <li>弱実体は単独存在できず、主キーは複合キーになる。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6-1-2 -->
+        <article class="lesson-card" id="sec-6-1-2">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">6-1-2</span>
+              <h3 class="lesson-title">E-R図と関係スキーマ変換の鉄則（サブタイプ・連関・代理キー）</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-6-1-2" onclick="toggleSectionCheck('sec-6-1-2')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(6, 'sec-6-1-2')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              E-R図をテーブル（関係スキーマ）に落とすルールは、試験の配点が最も大きい基礎技術です。次の4パターンを絶対に迷わないようにしましょう！
+            </p>
+            <p>
+              ① <strong>1対1 / 1対多 / 多対多</strong>：1対1ならどちらかに相手の主キーを外部キーとして追加。1対多なら必ず<strong>「多」側に「1」側の主キーを外部キー</strong>として追加します。そして<strong>多対多は直接表現できないため、間に連関エンティティ（新しい表）を作り</strong>、両方の主キーを外部キー（かつ複合主キーの一部）として持たせます。<br>
+              ② <strong>スーパタイプとサブタイプ</strong>：共通属性を親（スーパタイプ）、固有属性を子（サブタイプ）に分けます。いずれか1つに属する<strong>排他的サブタイプ</strong>なら識別区分は1つでOK（例：拠点→工場／物流センタ／営業所）。同時に複数の性質を持ち得る<strong>共存的サブタイプは切り口を分けます</strong>（例：「会員」でありかつ「出品者」でもある場合など）。<br>
+              ③ <strong>複数のリレーションシップ</strong>：同じ2つの表の間に役割が違う関連を2本以上引くこともあります（例：商品と倉庫で「最終入庫棚番号」と「最終出庫棚番号」、商品と会員で「出品者」と「購入者」）。<br>
+              ④ <strong>代理キー（Surrogate Key）</strong>：複合主キーの列数が膨らんで扱いにくいときは、連番などを値とする新しい列を設けて主キー（代理キー）に置き換えます。
+            </p>
+          </div>
+
+          <!-- Interactive Lab 4: E-R & Relation Schema Converter -->
+          <div class="lab-panel" id="lab-er">
+            <div class="lab-header">
+              <div>
+                <span class="lab-badge">LAB 04 // モデリング変換ビルダ</span>
+                <h4 class="lab-title" style="margin-top: var(--space-xs);">E-R図 ⇄ 関係スキーマ（主キー実線・外部キー破線）変換</h4>
+              </div>
+              <span class="dossier-meta">試験と同じ表記法でルールを体感</span>
+            </div>
+
+            <div class="lab-controls">
+              <div class="field-group">
+                <label class="field-label" for="er-pattern-select">モデリングパターンを選択</label>
+                <select id="er-pattern-select" class="field-select" onchange="renderErLab()">
+                  <option value="1toN">① 1対多（部署 1 ──→ * 社員）</option>
+                  <option value="NtoM" selected>② 多対多と連関エンティティ（注文 * ── * 商品）</option>
+                  <option value="1to1">③ 1対1（社員 1 ── 1 社員証）</option>
+                  <option value="subtype_ex">④ 排他的サブタイプ（拠点 → 工場 / 物流センタ / 営業所）</option>
+                  <option value="subtype_co">⑤ 共存的サブタイプ（取引先 → 仕入先 / 販売先：切り口分割）</option>
+                  <option value="recursive">⑥ 階層構造・自己参照（組織 → 上位組織コード）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="lab-output" id="er-lab-output"></div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（6-1-2）</h4>
+            <ul>
+              <li>1対多では「多」側に外部キー。多対多は連関エンティティを作って橋渡しする。</li>
+              <li>共存的サブタイプは切り口を分ける。</li>
+              <li>同じエンティティ間に役割別の複数リレーションシップを引くこともある。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6-2-1 & 6-2-2 -->
+        <article class="lesson-card" id="sec-6-2-1">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">6-2-1 / 6-2-2</span>
+              <h3 class="lesson-title">科目B-2（午後Ⅱ）の解き方と過去問ケーススタディ</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-6-2-1" onclick="toggleSectionCheck('sec-6-2-1')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(6, 'sec-6-2-1')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              科目B-2の問2は、長文の業務分析を読んで<strong>「E-R図の穴埋め」と「関係スキーマの属性穴埋め」</strong>を同時に完成させるのが王道パターンです。コツはバラバラに解かず、<strong>「矢印（1対多）を1本引いたら、すぐに関係スキーマへ外部キー（破線下線）を書き込む」</strong>こと！
+            </p>
+            <p>
+              さらに問題文のE-R図は大きく2つの領域に分かれます：
+              <br>• <strong>マスタ・在庫領域</strong>（店舗、商品、棚など静的資源）：文章の説明を素直に読めばそのまま矢印が引けるため<strong>正答率が高く、絶対落とせない得点源</strong>。
+              <br>• <strong>トランザクション領域</strong>（要求→出庫→出荷など業務の流れ）：業務手順に沿ってデータが<strong>集約（まとまる）されたり分解（明細化）されたりする「粒度」の連鎖</strong>を見抜く必要があり、ここで合格者と差がつきます！
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>過去問事例</th>
+                  <th>登場エンティティ（抜粋）</th>
+                  <th>見抜くべき設計ポイント（試験の急所）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>販売物流業務</strong><br><span class="dossier-meta">6-2-1 教科書事例</span></td>
+                  <td>拠点 → 工場 / 物流センタ / 営業所</td>
+                  <td>拠点に3種類あり固有属性を持つため、スーパタイプ「拠点」のサブタイプとして3つを分割する。</td>
+                </tr>
+                <tr>
+                  <td><strong>学習管理システム</strong><br><span class="dossier-meta">オンライン講義対応</span></td>
+                  <td>講義 → 時間固定講義（対面 / リアルタイム） / オンライン講義</td>
+                  <td>サブタイプを区別するための冗長な識別属性は <code>[開講形態区分]</code> のように角括弧付きで関係スキーマに明示する。</td>
+                </tr>
+                <tr>
+                  <td><strong>宅配ピザ資材配送</strong><br><span class="dossier-meta">R07 午後Ⅱ 問2</span></td>
+                  <td>資材要求（3区分）→ 出庫要求 → 出庫 → 出庫明細</td>
+                  <td>資材要求は「店舗×配送日×資材×要求区分」粒度だが、出庫要求で「店舗×配送日×資材」へ集約され、さらに出庫時は「店舗×配送日」単位になり、内訳の出庫明細は出庫要求と1対1になる！</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sidenotes-grid">
+            <div class="sidenote">
+              <span class="sidenote-tag past">採点講評からの警告</span>
+              <p style="margin: 0;">R07午後Ⅱ問2の採点講評でも「E-R図で答えたリレーションシップと、関係スキーマの外部キーが食い違っている答案が散見された」と指摘されています。解答後は必ず両方の整合性を相互チェックしましょう！</p>
+            </div>
+            <div class="sidenote">
+              <span class="sidenote-tag tip">勉強のコツ：演習量目安</span>
+              <p style="margin: 0;">科目B-2は長文に慣れることが重要。まずは過去問を3〜5回分（6〜10問）丁寧に解き、業務手順→粒度変化の型を体に染み込ませるのが合格への近道です。</p>
+            </div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（6-2-1 / 6-2-2）</h4>
+            <ul>
+              <li>E-R図（矢印）と関係スキーマ（主キー・外部キー）は並行して作り、最後に必ず整合性を照合する。</li>
+              <li>トランザクション領域では「業務の進行でデータの粒度（主キーの組合せ）がどう集約・分解されるか」を追う。</li>
+              <li>サブタイプ識別用の冗長属性には <code>[区分名]</code> の角括弧を付ける記法がある。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6-3-1 & 6-3-2 -->
+        <article class="lesson-card" id="sec-6-3-1">
+          <div class="lesson-top">
+            <div class="lesson-id-wrap">
+              <span class="index-num">6-3-1 / 6-3-2</span>
+              <h3 class="lesson-title">設計から実装へ：正規化・制約・ストレージ容量見積り</h3>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" class="check-pill" id="chk-sec-6-3-1" onclick="toggleSectionCheck('sec-6-3-1')">
+                <span>□□□ 理解した</span>
+              </button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="jumpToQuestionsForSection(6, 'sec-6-3-1')">
+                この単元の問題へ →
+              </button>
+            </div>
+          </div>
+
+          <div class="prose-block">
+            <p>
+              概念設計で整理したモデルを実際のRDBMSへ<strong>実装（論理・物理設計）</strong>するとき、必ず押さえるべき2本柱が「正規化と制約」そして「物理容量の見積り計算」です。
+            </p>
+            <p>
+              <strong>① 正規化と更新時異状</strong>：第2正規形の表「伝票（<u>伝票番号</u>, 顧客番号, 顧客名）」では、<code>伝票番号 → 顧客番号 → 顧客名</code> という推移的関数従属性が残るため、次の<strong>3種類の更新時異状</strong>が起きます。
+              <br>• <strong>挿入時異状</strong>：伝票がまだ無い新規顧客を登録できない（主キーの伝票番号がNULL不可のため）。
+              <br>• <strong>更新時異状</strong>：顧客名が変わると同じ顧客の全伝票を修正せねばならず、1行漏れると矛盾する。
+              <br>• <strong>削除時異状</strong>：最後の伝票を消すと顧客情報まで消えてしまう。
+              <br>これらを防ぐため<strong>第3正規形</strong>へ分解します（第3正規形までは情報無損失かつ関数従属性の保存が保証されます！）。
+            </p>
+            <p>
+              <strong>② SQLの制約と参照オプション</strong>：<code>PRIMARY KEY</code>（主キー）、<code>UNIQUE</code>（一意性：複数NULLは許可されるDBMS仕様に注意）、<code>NOT NULL</code>、<code>CHECK</code>、そして外部キーの参照制約 <code>FOREIGN KEY ... REFERENCES</code>。親を削除しようとしたときの挙動として、子がいれば削除を拒否する <strong>RESTRICT</strong>、子の外部キーをNULLにする <strong>SET NULL</strong>（外部キーが主キーの一部なら不可！）、子も連動削除する <strong>CASCADE</strong> があります。
+            </p>
+            <p>
+              <strong>③ 物理設計の容量見積り（手計算の鉄則）</strong>：
+              <br>• NULLを許可する列には、NULLか否かを記録するため <strong>1列あたり＋1バイト</strong> の管理領域が必要。
+              <br>• 1ページに格納できる行数は、1行が複数ページに跨げないため必ず<strong>切り捨て（floor）</strong>！
+              <br>• 見積行数を格納するのに必要なページ数は、端数も1ページ要るため必ず<strong>切り上げ（ceil）</strong>！
+            </p>
+          </div>
+
+          <!-- Interactive Lab 5: Storage Capacity Calculator -->
+          <div class="lab-panel" id="lab-storage">
+            <div class="lab-header">
+              <div>
+                <span class="lab-badge">LAB 05 // 物理設計 計算シミュレータ</span>
+                <h4 class="lab-title" style="margin-top: var(--space-xs);">テーブルのストレージ所要量 手計算ステップ</h4>
+              </div>
+              <div class="control-group">
+                <button type="button" class="btn btn-sm" onclick="loadStoragePreset('textbook')">教科書例(スケジュール表)を読み込む</button>
+                <button type="button" class="btn btn-sm" onclick="loadStoragePreset('practice')">端数切り捨て確認例</button>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="field-group">
+                <label class="field-label" for="cap-pagesize">ページサイズ (バイト)</label>
+                <input type="number" id="cap-pagesize" class="field-input" min="512" max="65536" step="512" value="4000" oninput="renderStorageLab()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cap-free">空き領域率 (%)</label>
+                <input type="number" id="cap-free" class="field-input" min="0" max="80" step="5" value="10" oninput="renderStorageLab()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cap-rowbytes">列データの合計長 (バイト)</label>
+                <input type="number" id="cap-rowbytes" class="field-input" min="8" max="2000" step="1" value="147" oninput="renderStorageLab()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cap-nullcols">NULL許可列の数 (+1B/列)</label>
+                <input type="number" id="cap-nullcols" class="field-input" min="0" max="50" step="1" value="1" oninput="renderStorageLab()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cap-rows">見積行数 (行)</label>
+                <input type="number" id="cap-rows" class="field-input" min="1" max="50000000" step="1000" value="1200000" oninput="renderStorageLab()">
+              </div>
+            </div>
+
+            <div class="lab-output" id="storage-lab-output"></div>
+          </div>
+
+          <div class="checklist-box">
+            <h4 class="checklist-box-title">節末チェックポイント（6-3-1 / 6-3-2）</h4>
+            <ul>
+              <li>第3正規形までは情報無損失かつ関数従属性保存の分解が保証される。</li>
+              <li>NULL許可列にはNULL判定用に1バイト必要。</li>
+              <li>格納できる行数の計算は「切り捨て」、必要ページ数の計算は「切り上げ」！</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- ==================== QUIZ MODE ==================== -->
+    <section id="view-quiz" class="quiz-workspace hidden-panel" aria-label="問題演習モード">
+      <div class="chapter-banner">
+        <span class="chapter-banner-kicker" id="quiz-kicker">CHAPTER 05 QUIZ // 教科書過去問＋オリジナル演習</span>
+        <h2 id="quiz-title">第5章（DBMS）演習問題</h2>
+        <p id="quiz-desc">
+          教科書掲載の過去問・オリジナル午前Ⅱ風・オリジナル科目Bミニ事例をバランスよく収録。分からない問題があれば各問題カードの「📖 解説を確認する」ボタンから該当箇所へワンクリックで飛べます！
+        </p>
+      </div>
+
+      <div class="quiz-summary-strip">
+        <div class="figure-card">
+          <span class="label">この章の正解数</span>
+          <div class="value" id="quiz-ch-score">0 / 12</div>
+          <div class="sub" id="quiz-ch-rate">正答率 --%</div>
+        </div>
+        <div class="figure-card">
+          <span class="label">表示中の問題数</span>
+          <div class="value" id="quiz-visible-count">12 問</div>
+          <div class="sub" id="quiz-filter-summary">すべての問題</div>
+        </div>
+        <div class="figure-card">
+          <span class="label">要復習（誤答・ブックマーク）</span>
+          <div class="value" id="quiz-review-count">0 問</div>
+          <div class="sub">チェックして苦手ゼロへ</div>
+        </div>
+      </div>
+
+      <div class="quiz-toolbar" aria-label="問題の絞り込み">
+        <div class="field-group">
+          <label class="field-label" for="filter-source">出題タイプで絞る</label>
+          <select id="filter-source" class="field-select" onchange="renderQuizList()">
+            <option value="all">すべて（過去問＋オリジナル）</option>
+            <option value="textbook">教科書掲載・過去問のみ</option>
+            <option value="original-am">オリジナル（午前Ⅱ・基礎固め）</option>
+            <option value="original-pm">オリジナル（科目Bミニ事例・計算）</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-section">単元（節）で絞る</label>
+          <select id="filter-section" class="field-select" onchange="renderQuizList()">
+            <option value="all">すべての単元</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-status">学習状態で絞る</label>
+          <select id="filter-status" class="field-select" onchange="renderQuizList()">
+            <option value="all">すべて表示</option>
+            <option value="unanswered">未回答のみ</option>
+            <option value="review">要復習（誤答・ブックマーク）</option>
+            <option value="correct">正解済みのみ</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">クイック操作</span>
+          <div class="control-group">
+            <button type="button" class="btn btn-sm" onclick="clearQuizFilters()">絞込リセット</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="jumpToFirstUnanswered()">次の未回答へ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="question-list" id="question-list"></div>
+    </section>
+
+    <footer class="footer-note">
+      <span>出典準拠：瀬戸美月『徹底攻略 データベーススペシャリスト教科書 2026』（わくわくスタディワールド / インプレス）第5章・第6章および関連過去問題に基づく学習用再構成＋オリジナル問題</span>
+      <span>HTML / CSS / Vanilla JS 単一ファイル構成（GitHub Pages・Notebook連携両対応）</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. DATA DEFINITIONS (Backticks used for safe escaping)
+    // =========================================================================
+    const CHAPTER_META = {
+      5: {
+        title: `第5章：DBMS（データベース管理システム）`,
+        kicker: `CHAPTER 05 QUIZ // 教科書過去問＋オリジナル演習`,
+        desc: `DBMSの三大機能、インデックス、結合アルゴリズム、ACIDとロック・分離レベル、WAL障害回復、分散DBまでバランスよく出題します。`,
+        sections: [
+          { id: `sec-5-1-1`, num: `5-1-1 / 5-1-5`, label: `DBMSの三大機能とハードウェア` },
+          { id: `sec-5-1-2`, num: `5-1-2 / 5-1-3`, label: `インデックスと性能設計` },
+          { id: `sec-5-1-4`, num: `5-1-4`, label: `テーブルの結合アルゴリズム` },
+          { id: `sec-5-2-1`, num: `5-2-1 / 5-2-2`, label: `ACID特性とロック・デッドロック` },
+          { id: `sec-5-2-3`, num: `5-2-3`, label: `トランザクション分離レベル` },
+          { id: `sec-5-3-1`, num: `5-3-1 / 5-3-2`, label: `ログ・WALと障害回復処理` },
+          { id: `sec-5-4-1`, num: `5-4-1`, label: `分散データベースとCAP定理` }
+        ]
+      },
+      6: {
+        title: `第6章：概念設計＆設計・実装の実践`,
+        kicker: `CHAPTER 06 QUIZ // 教科書過去問＋オリジナル演習`,
+        desc: `データ中心アプローチ、E-R図の作成ルール、関係スキーマとの相互チェック、正規化・制約・ストレージ容量見積り計算まで出題します。`,
+        sections: [
+          { id: `sec-6-1-1`, num: `6-1-1`, label: `データ中心アプローチと2つの手法` },
+          { id: `sec-6-1-2`, num: `6-1-2`, label: `E-R図と関係スキーマ変換` },
+          { id: `sec-6-2-1`, num: `6-2-1 / 6-2-2`, label: `科目B-2の解き方と事例` },
+          { id: `sec-6-3-1`, num: `6-3-1 / 6-3-2`, label: `正規化・制約・容量見積り` }
+        ]
+      }
+    };
+
+    const QUESTIONS = [
+      // ================= CHAPTER 5 (12 Questions) =================
+      {
+        id: `ch5-q1`,
+        chapter: 5,
+        sectionId: `sec-5-1-1`,
+        sectionLabel: `5-1-1 DBMSの三大機能`,
+        category: `textbook`,
+        sourceLabel: `教科書 5-1-1（H22春 午前Ⅱ 問20）`,
+        prompt: `関係データベース管理システム（RDBMS）のデータディクショナリに格納されるものはどれか。`,
+        options: [
+          `OSが管理するファイルの定義情報`,
+          `スキーマの定義情報`,
+          `表の列データの組`,
+          `表の列に付けられたインデックスの内容`
+        ],
+        correctIndex: 1,
+        explanation: `データディクショナリには、外部スキーマ・概念スキーマ・内部スキーマに該当する「メタデータ（スキーマの定義情報）」やユーザ権限・監査情報が格納されます。OSのファイル定義はOS管理領域、列データの組（タプル）はテーブル本体、インデックスの中身は索引領域に格納されるため、それらはデータディクショナリには入りません。`
+      },
+      {
+        id: `ch5-q2`,
+        chapter: 5,
+        sectionId: `sec-5-1-2`,
+        sectionLabel: `5-1-2 インデックス`,
+        category: `original-am`,
+        sourceLabel: `オリジナル問題（午前Ⅱ対策）`,
+        prompt: `RDBMSでB木（B+木）インデックスを設定した表に対して、大量のINSERTやUPDATEを頻繁に行う場合に生じやすい影響と、B木インデックスの性質の組合せとして適切なものはどれか。`,
+        options: [
+          `更新のたびにインデックスの再構成が必要となり更新処理が遅くなる。B木は根から葉までの高さが同じバランス木である。`,
+          `更新のたびにインデックスの再構成が必要となり更新処理が遅くなる。B木は検索結果が1行のみの完全一致検索にしか使えない。`,
+          `更新時はテーブル本体のみ書き換えればよいため処理時間は変わらない。B木は値の種類が少ない性別などの列に最適である。`,
+          `更新時はポインタをメモリ上だけで書き換えるため高速化する。B木はテキスト中の単語位置を格納する転置構造である。`
+        ],
+        correctIndex: 0,
+        explanation: `B木（B+木）インデックスは根から葉までの深さ（高さ）が常に等しいバランス木で、完全一致だけでなく範囲検索にも強い最も一般的な構造です。ただし、表のデータをINSERT/UPDATE/DELETEするたびにインデックス側の木構造も再構成する必要があるため、過剰に設定すると更新性能が低下します。値の種類が少ない列に向くのは「ビットマップ」、完全一致特化は「ハッシュ」、単語位置の格納は「転置インデックス」です。`
+      },
+      {
+        id: `ch5-q3`,
+        chapter: 5,
+        sectionId: `sec-5-1-2`,
+        sectionLabel: `5-1-3 性能設計`,
+        category: `original-pm`,
+        sourceLabel: `オリジナル問題（科目B・性能設計）`,
+        prompt: `1,000ページからなる社員表（1ページ20行、計20,000行）から、ある条件に一致する2,500行を取得する。条件列のインデックスはクラスタ性が低く、該当行はテーブル全体へランダムに散らばっている。この場合のアクセス経路に関する判断として最も適切なものはどれか。`,
+        options: [
+          `索引検索の方が常に高速なので、非クラスタ化インデックスを必ず使うべきである。`,
+          `クラスタ化インデックスを追加すれば、既存の非クラスタ化インデックスと関係なく常に1ページ読込で済む。`,
+          `クラスタ性が低い索引を経由するとランダムアクセスでデータページを何度も読み込むため、表検索（フルスキャン）の方が高速な場合がある。`,
+          `社員表の1行が複数ブロックに分割格納されているため、索引を使っても使わなくても読込ページ数は同じになる。`
+        ],
+        correctIndex: 2,
+        explanation: `索引検索は「索引ページ読込 → ポインタ先データページ読込」の2段階を踏みます。クラスタ性が低い索引では、1行読むたびに別々のデータページへランダムアクセスが起きるため、取得行数が多い（例：全体の12.5%）場合は1,000ページを先頭から順番に読む表検索（フルスキャン）の方が高速になることが多いです。なお、テーブルの1行は複数ブロックに分割格納されません。`
+      },
+      {
+        id: `ch5-q4`,
+        chapter: 5,
+        sectionId: `sec-5-1-4`,
+        sectionLabel: `5-1-4 テーブルの結合`,
+        category: `textbook`,
+        sourceLabel: `教科書 5-1-4（R03秋 午前Ⅱ 問15）`,
+        prompt: `関係データベースにおいて、タプル数 n の表二つに対する結合操作を、入れ子ループ法によって実行する場合の計算量はどれか。`,
+        options: [
+          `O(log n)`,
+          `O(n)`,
+          `O(n log n)`,
+          `O(n²)`
+        ],
+        correctIndex: 3,
+        explanation: `入れ子ループ法（ネストループ法）は二重ループを用いて一方の表の各行に対して他方の表の全行を比較します。タプル数 n の表2つを結合すると比較回数は n × n ＝ n² に比例するため、計算量は O(n²) となります。`
+      },
+      {
+        id: `ch5-q5`,
+        chapter: 5,
+        sectionId: `sec-5-1-4`,
+        sectionLabel: `5-1-4 テーブルの結合`,
+        category: `original-am`,
+        sourceLabel: `オリジナル問題（午前Ⅱ対策）`,
+        prompt: `ネットワークで接続された別々の拠点にある分散データベース間でテーブルAとテーブルBを結合するとき、テーブル全体ではなく結合に必要な属性（結合列）だけを先に相手側へ転送し、一致したものだけを戻して最終的な結合を行うことで通信量を減らすアルゴリズムはどれか。`,
+        options: [
+          `マージジョイン法`,
+          `セミジョイン法`,
+          `入れ子ループ法`,
+          `クラスタ結合法`
+        ],
+        correctIndex: 1,
+        explanation: `分散データベースでテーブル丸ごとの転送を避け、結合に必要な列だけを先に送って絞り込む方式が「セミジョイン法」です。ハッシュ法と組み合わせたハッシュセミジョイン法も存在します。通常の単一DB内の結合では使われない点も試験ポイントです。`
+      },
+      {
+        id: `ch5-q6`,
+        chapter: 5,
+        sectionId: `sec-5-2-1`,
+        sectionLabel: `5-2-1 トランザクションとACID`,
+        category: `textbook`,
+        sourceLabel: `教科書 付録 問16`,
+        prompt: `二つのトランザクション T1 と T2 を並列に実行した結果が、T1 の完了後に T2 を実行した結果、又は T2 の完了後に T1 を実行した結果と等しい場合、このトランザクションスケジュールの性質を何と呼ぶか。`,
+        options: [
+          `一貫性`,
+          `原子性`,
+          `耐久性`,
+          `直列化可能`
+        ],
+        correctIndex: 3,
+        explanation: `並列実行（同時実行）の結果が、いずれかの直列実行（T1→T2 または T2→T1）の最終結果と一致するスケジュールの性質を「直列化可能（Serializability）」と呼びます。一貫性・原子性・耐久性はACID特性の他の要素です。`
+      },
+      {
+        id: `ch5-q7`,
+        chapter: 5,
+        sectionId: `sec-5-2-1`,
+        sectionLabel: `5-2-2 ロックとデッドロック`,
+        category: `textbook`,
+        sourceLabel: `教科書 付録 問17`,
+        prompt: `DBMSにおいて、トランザクション間でデッドロックが発生していることを検出するために使用するものはどれか。`,
+        options: [
+          `2相ロック`,
+          `時刻印アルゴリズム`,
+          `チェックポイント`,
+          `待ちグラフ`
+        ],
+        correctIndex: 3,
+        explanation: `デッドロック検出には「待ちグラフ（Wait-for Graph）」を用います。トランザクション間のロック解放待ちを有向辺で表し、グラフ内にループ（閉路）が形成されたらデッドロック発生と検出します。2相ロックは直列化可能性を保証するロック規約、時刻印アルゴリズムは時刻による同時実行制御、チェックポイントはメモリ上の更新データを書き出すタイミングです。`
+      },
+      {
+        id: `ch5-q8`,
+        chapter: 5,
+        sectionId: `sec-5-2-1`,
+        sectionLabel: `5-2-2 ロック（科目B応用）`,
+        category: `original-pm`,
+        sourceLabel: `オリジナル問題（科目B・排他制御）`,
+        prompt: `「予定表」テーブルの同じ行を共有ロックで読んだあと、条件判定を経て更新する「予約登録」APと、同じ行を参照する「進捗更新」APが同時実行され、データ不整合が起きている。ISOLATIONレベルを変えずに、参照時点で他トランザクションによる読込自体もブロックするよう「予約登録」APを修正する方法として適切なものはどれか。`,
+        options: [
+          `「予定表」テーブルの行を参照するSELECT文に FOR UPDATE 句を指定して専有ロックを掛ける。`,
+          `「予定表」テーブルの行を参照するSELECT文の後に COMMIT を追加して共有ロックを即座に解放する。`,
+          `「予約登録」APのUPDATE文をDELETE文とINSERT文に分割する。`,
+          `「進捗更新」APの共有ロックを廃止し、WAITオプションを外す。`
+        ],
+        correctIndex: 0,
+        explanation: `7-2-3/午後問題の定番パターンです！通常のSELECTは共有ロックしか掛からないため、他のAPも共有ロックで値を読み込めてしまいます。参照時に <code>FOR UPDATE</code> 句を指定すると、ISOLATIONレベルにかかわらず対象行に「専有ロック」を掛けられるため、他トランザクションの読込・更新をブロックして不整合を防げます。`
+      },
+      {
+        id: `ch5-q9`,
+        chapter: 5,
+        sectionId: `sec-5-2-3`,
+        sectionLabel: `5-2-3 トランザクション分離レベル`,
+        category: `textbook`,
+        sourceLabel: `教科書 付録 問15`,
+        prompt: `トランザクション T1、T2 を同時実行した際に、次の異状を防ぐことができるトランザクションの隔離性水準のうち、最も水準の低いものはどれか。\n〔異状〕T1 が同じデータを複数回読み込んでいる途中で、T2 がそのデータを更新してコミットしたことによって、T1 が更新していないにもかかわらず T1 が読み込むデータが変わってしまう。`,
+        options: [
+          `READ COMMITTED`,
+          `READ UNCOMMITTED`,
+          `REPEATABLE READ`,
+          `SERIALIZABLE`
+        ],
+        correctIndex: 2,
+        explanation: `問題文の異状は「アンリピータブルリード（Non-repeatable Read）」です。READ UNCOMMITTED と READ COMMITTED では防げませんが、REPEATABLE READ と SERIALIZABLE では防ぐことができます。防げる水準のうち最も低い（緩い）ものは REPEATABLE READ です。`
+      },
+      {
+        id: `ch5-q10`,
+        chapter: 5,
+        sectionId: `sec-5-3-1`,
+        sectionLabel: `5-3-1 ログとWAL`,
+        category: `textbook`,
+        sourceLabel: `教科書 付録 問14`,
+        prompt: `DBMSの障害回復処理において、REDO（ロールフォワード）処理における「べき等（idempotent）性」を説明したものはどれか。`,
+        options: [
+          `更新処理を実行する前に、更新前ログと更新後ログを補助記憶装置へ書き出しておくこと。`,
+          `REDOを1回行っても複数回繰り返し実行しても、正常終了したときのデータの状態が同じになる性質。`,
+          `コミット前に障害が起きたトランザクションについて、更新前ログを用いて元の値に戻すこと。`,
+          `チェックポイントごとにメモリ上のダーティページを一斉にディスクへ書き込むこと。`
+        ],
+        correctIndex: 1,
+        explanation: `「べき等（idempotent）性」とは、同じ操作を1回行っても複数回実行しても最終結果が変わらない性質のことです。障害回復中に再度ダウンしても同じREDOログからやり直して安全に復旧するために不可欠な性質です。なお選択肢1はWAL（Write-Ahead Logging）、選択肢3はUNDO（ロールバック）の説明です。`
+      },
+      {
+        id: `ch5-q11`,
+        chapter: 5,
+        sectionId: `sec-5-3-1`,
+        sectionLabel: `5-3-2 障害回復とバックアップ`,
+        category: `original-am`,
+        sourceLabel: `オリジナル問題（午前Ⅱ対策）`,
+        prompt: `日曜日にフルバックアップを取得し、月〜土曜日は毎日バックアップを取る運用を考える。土曜日の営業終了後にハードウェア障害が発生して全リストアが必要になった場合、最も少ないバックアップ媒体数で日曜〜土曜の状態を復元できる方式と、その媒体数の組合せはどれか（アーカイブ後ログは考慮しない）。`,
+        options: [
+          `増分バックアップ方式：計2本（日曜フル＋土曜増分）`,
+          `増分バックアップ方式：計7本（日曜フル＋月〜土の増分すべて）`,
+          `差分バックアップ方式：計2本（日曜フル＋土曜差分）`,
+          `差分バックアップ方式：計6本（月〜土の差分すべて）`
+        ],
+        correctIndex: 2,
+        explanation: `「増分バックアップ」は前回のバックアップ（前日）からの変化＝その日1日分だけを取るため、復元にはフル＋月〜土すべての増分（計7本）が必要です。一方、「差分バックアップ」は前回のフルバックアップからの変化をすべて取るため、復元時は「日曜のフル＋最新の土曜の差分」の計2本だけで済みます！`
+      },
+      {
+        id: `ch5-q12`,
+        chapter: 5,
+        sectionId: `sec-5-4-1`,
+        sectionLabel: `5-4-1 分散データベース`,
+        category: `textbook`,
+        sourceLabel: `教科書 5-4-1（R05秋 午前Ⅱ 問1 / 2PC）`,
+        prompt: `分散データベースシステムにおける「CAP定理」の説明として、適切なものはどれか。`,
+        options: [
+          `一貫性・可用性・機密性の3つのうち、同時に満たせるのは最大1つである。`,
+          `分散環境では2相コミットを使えば、一貫性・可用性・分断耐性の3つを常に同時に満たせる。`,
+          `一貫性（Consistency）・可用性（Availability）・分断耐性（Partition-tolerance）の3つの特性のうち、分散データベースシステムでは同時には最大二つまでしか満たすことができない。`,
+          `すべてのノードでデータの更新時刻を統一すれば、ネットワーク分断時でも結果整合性を保つ必要がなくなる。`
+        ],
+        correctIndex: 2,
+        explanation: `CAP定理（R05秋午前Ⅱ問1）は、分散データベースにおいて「一貫性(C)」「可用性(A)」「分断耐性(P)」の3特性を同時には最大2つまでしか満たせないという定理です。2相コミットは一貫性(C)を重視しますが、主サイト障害やネットワーク分断時に「セキュア状態」で待たされるため可用性(A)が犠牲になります。`
+      },
+
+      // ================= CHAPTER 6 (12 Questions) =================
+      {
+        id: `ch6-q1`,
+        chapter: 6,
+        sectionId: `sec-6-1-1`,
+        sectionLabel: `6-1-1 データ中心アプローチ`,
+        category: `textbook`,
+        sourceLabel: `教科書 1-2-1（R05秋 午前Ⅱ 問24）`,
+        prompt: `データ中心アプローチ（DOA）の特徴を説明したものはどれか。`,
+        options: [
+          `オブジェクト同士がメッセージをやり取りして振る舞うモデルを作成する。`,
+          `データの流れ（データフロー）に着目してDFDでシステムを記述する。`,
+          `業務の処理手順（プロセス）を中心に階層構造へ分解して設計する。`,
+          `対象とする世界をシステムが扱うデータに着目して捉え、扱うデータを実体関連モデル（E-R図）で整理する。`
+        ],
+        correctIndex: 3,
+        explanation: `データ中心アプローチ（DOA）は、変わりやすい「処理」ではなく安定した「データ」に着目し、実体関連モデル（E-R図）で整理する手法です。他の選択肢は順にオブジェクト指向アプローチ（OOA）、DFD（構造化分析）、プロセス中心アプローチ（POA）の説明です。`
+      },
+      {
+        id: `ch6-q2`,
+        chapter: 6,
+        sectionId: `sec-6-1-1`,
+        sectionLabel: `6-1-1 概念データモデルの作成`,
+        category: `original-am`,
+        sourceLabel: `オリジナル問題（設計アプローチ）`,
+        prompt: `概念データモデルを作成する際の「トップダウンアプローチ」と「ボトムアップアプローチ」の手順に関する記述として、適切なものはどれか。`,
+        options: [
+          `トップダウンアプローチは、帳票などから先に属性を洗い出して正規化した後、最後にE-R図を作成する。`,
+          `ボトムアップアプローチは、先にシステム全体のE-R図を描いてから属性を洗い出し、最後に正規化する。`,
+          `トップダウンアプローチは、まずE-R図を作成して全体像を捉え、各エンティティの属性を洗い出してから正規化を行う。`,
+          `データベーススペシャリスト試験の科目B-2では、ボトムアップアプローチだけが出題されトップダウンアプローチは使われない。`
+        ],
+        correctIndex: 2,
+        explanation: `トップダウンアプローチは「1. E-R図の作成 → 2. 属性の洗い出し → 3. 正規化」、ボトムアップアプローチは「1. 属性の洗い出し → 2. 正規化 → 3. E-R図の作成」の順です。科目B-2（午後Ⅱ）では両方を組み合わせて設計し、特にトップダウンで全体の骨格を掴む力が合否を分けます。`
+      },
+      {
+        id: `ch6-q3`,
+        chapter: 6,
+        sectionId: `sec-6-1-2`,
+        sectionLabel: `6-1-2 リレーションシップと外部キー`,
+        category: `textbook`,
+        sourceLabel: `教科書 3-3-1 問1`,
+        prompt: `関係データベースの表を設計する過程で、A表（主キー：列a）と B表（主キー：列b）が抽出された。この2表の対応関係を実装する設計に関する記述のうち、適切なものはどれか。`,
+        options: [
+          `A表とB表の対応関係が1対1の場合、列aをB表に追加して外部キーとしてもよいし、列bをA表に追加して外部キーとしてもよい。`,
+          `A表とB表の対応関係が1対多の場合、列bをA表に追加して外部キーとする。`,
+          `A表とB表の対応関係が多対多の場合、新しい表を作成し、その表に列aか列bのどちらか一方だけを追加して外部キーとする。`,
+          `A表とB表の対応関係が1対多の場合、A表とB表を必ず1つの表に統合しなければならない。`
+        ],
+        correctIndex: 0,
+        explanation: `1対1の場合は、A表・B表のどちらに相手の主キーを外部キーとして追加しても実装できます。1対多の場合は「多」側（B表）に「1」側（A表）の列aを外部キーとして追加するため、選択肢2は逆です。多対多の場合は新しい連関表を作成し、列aと列bの「両方」を外部キー（兼複合主キー）として追加します。`
+      },
+      {
+        id: `ch6-q4`,
+        chapter: 6,
+        sectionId: `sec-6-1-2`,
+        sectionLabel: `6-1-2 サブタイプと弱実体`,
+        category: `original-am`,
+        sourceLabel: `オリジナル問題（モデリング原則）`,
+        prompt: `あるECサイトで「個人ユーザ」は「購入者」になることもあれば「出品者」になることもあり、1人のユーザが両方の役割を同時に兼ねる場合がある。このようなサブタイプを概念データモデルで設計する際の適切な方針はどれか。`,
+        options: [
+          `排他的サブタイプとして1つの「ユーザ区分」だけで分類する。`,
+          `共存的サブタイプであるため、「購入者としての切り口」と「出品者としての切り口」のように切り口を分けてサブタイプを設ける。`,
+          `個人ユーザのエンティティを弱実体に変更し、購入者と出品者を削除する。`,
+          `購入者と出品者の間に多対多のリレーションシップだけを引き、個人ユーザには関連付けない。`
+        ],
+        correctIndex: 1,
+        explanation: `1つの実体が同時に複数のサブタイプに属し得る関係を「共存的サブタイプ」と呼びます。排他的サブタイプと同じ1本の切り口に押し込むと両方の属性を持てなくなるため、共存的サブタイプでは切り口を分けてモデル化するのが鉄則です。`
+      },
+      {
+        id: `ch6-q5`,
+        chapter: 6,
+        sectionId: `sec-6-1-2`,
+        sectionLabel: `6-1-2 代理キー`,
+        category: `textbook`,
+        sourceLabel: `教科書 第2章 確認問題`,
+        prompt: `あるエンティティを関係データベース上に実装しようとしたとき、その主キーが多くの属性から構成される複合キーとなることが分かった。主キーとして扱う属性を少なくして扱いやすくしたい。この対応として適切なものはどれか。`,
+        options: [
+          `複合キーを構成する属性のうち、エンティティの性格を最もよく表している一つの属性を主キーとし、残りの属性を外部キーにする。`,
+          `複合キーを構成する属性のうち、一つの属性を主キーとし、残りの属性を代替キー（alternate key）とする。`,
+          `連番などを値としてとる列を新たに設けて主キーとし、複合キーの代理キー（surrogate key）とする。`,
+          `連番などを値としてとる列を新たに設けて主キーとし、元の複合キーを外部キーにする。`
+        ],
+        correctIndex: 2,
+        explanation: `多くの列からなる複合主キーは他テーブルからの外部キー参照やインデックスが肥大化しやすいため、連番などの人工的な一意列を新たに設けて主キーに置き換えることがあります。これを「代理キー（サロゲートキー：surrogate key）」と呼びます。なお、元の複合キーには一意性を保つためUNIQUE制約を付けるのが一般的です。`
+      },
+      {
+        id: `ch6-q6`,
+        chapter: 6,
+        sectionId: `sec-6-2-1`,
+        sectionLabel: `6-2-2 科目B-2事例（学習管理）`,
+        category: `original-pm`,
+        sourceLabel: `オリジナル問題（科目B-2・継承と区分）`,
+        prompt: `大学の学習管理システムで、スーパタイプ「時間固定講義」にはサブタイプ「リアルタイム型講義（開講年月日, オンライン教室ID）」と「対面講義（開講年月日, 開講場所）」がある。講義の開講形態区分を継承して明示するとき、関係スキーマ「時間固定講義」に追加すべき属性として最も適切なものはどれか（冗長に持たせた識別属性は［ ］で挟む規則とする）。`,
+        options: [
+          `オンライン教室ID, 開講場所`,
+          `開講年月日, ［開講形態区分］`,
+          `開講形態区分, オンライン教室ID`,
+          `［開講年月日］, 開講場所`
+        ],
+        correctIndex: 1,
+        explanation: `教科書の学習管理システム事例（付録解説）そのままの思考プロセスです！共通して持つ「開講年月日」はスーパタイプの「時間固定講義」へ引き上げます。また、時間固定講義から2つのサブタイプを見分けるための冗長な識別属性は規則に従って <code>［開講形態区分］</code> と角括弧を付けて明示します。`
+      },
+      {
+        id: `ch6-q7`,
+        chapter: 6,
+        sectionId: `sec-6-2-1`,
+        sectionLabel: `6-2-2 科目B-2事例（粒度の連鎖）`,
+        category: `original-pm`,
+        sourceLabel: `オリジナル問題（R07午後Ⅱ問2準拠）`,
+        prompt: `宅配ピザの物流システムで、資材要求は「店舗×配送日×資材×要求区分」単位で3種類作られ、それらを集約して「店舗×配送日×資材」単位の「出庫要求」が作られる。実際の「出庫」は店舗・配送日ごとに行われ、出庫完了後に各出庫要求に対応する1対1の内訳として「出庫明細」に実績数を記録する。このとき関係「出庫明細」の主キーとなる属性の組合せはどれか（DCコードは含まない簡略版とする）。`,
+        options: [
+          `店舗コード, 配送年月日`,
+          `店舗コード, 配送年月日, 資材コード, 要求区分`,
+          `店舗コード, 配送年月日, 資材コード`,
+          `配送年月日, 資材コード`
+        ],
+        correctIndex: 2,
+        explanation: `トランザクション領域の「粒度の連鎖」を見極める問題です！出庫明細は「出庫要求」と1対1に対応して内訳の実績数を記録するため、出庫要求の主キーである「店舗コード, 配送年月日, 資材コード」を外部キーかつ主キーとして受け継ぎます（要求区分は出庫要求の時点で集約済みなので不要）。`
+      },
+      {
+        id: `ch6-q8`,
+        chapter: 6,
+        sectionId: `sec-6-2-1`,
+        sectionLabel: `6-2-1 科目B-2攻略法`,
+        category: `original-am`,
+        sourceLabel: `オリジナル問題（科目B-2解答チェック）`,
+        prompt: `科目B-2の概念データモデリング問題で、受験者の正答率が低くなりやすいポイントと、解答仕上げ時に必ず行うべき確認として採点講評で推奨されている内容の組合せはどれか。`,
+        options: [
+          `マスタ・在庫領域の正答率が最も低いため、まずトランザクション領域は無視してマスタのみ解く。`,
+          `トランザクション領域は業務手順と情報の連鎖・集約粒度の洞察が必要なため差がつきやすく、仕上げに関係スキーマとE-R図の対応関係の整合性を必ず相互チェックする。`,
+          `E-R図の矢印と関係スキーマの外部キーは独立しているため、外部キーは問題文に明記されていない限り記載しない。`,
+          `弱実体と連関エンティティは関係スキーマ上では同じ1つのテーブルに統合するのが規則である。`
+        ],
+        correctIndex: 1,
+        explanation: `過去問の採点講評にある非常に重要な教訓です！マスタ・在庫領域は資源の説明から素直に読み取れるため高得点になりやすい一方、トランザクション領域は業務手順に沿った集約・分解（粒度）の洞察が問われ差がつきます。そしてE-R図のリレーションシップと関係スキーマの外部キーに不整合があると大きく減点されるため、相互確認が必須です。`
+      },
+      {
+        id: `ch6-q9`,
+        chapter: 6,
+        sectionId: `sec-6-3-1`,
+        sectionLabel: `6-3-1 正規化と更新時異状`,
+        category: `textbook`,
+        sourceLabel: `教科書 2-1-4 準拠`,
+        prompt: `第2正規形にした関係「伝票（主キー：伝票番号、非キー属性：顧客番号, 顧客名）」において、まだ伝票が発生していない新規顧客（顧客番号：15, 顧客名：かめ道場）を登録しようとしたときに起きる問題はどれか。`,
+        options: [
+          `タプル更新（修正）時異状：全行を更新しないと社名変更に矛盾が生じる。`,
+          `タプル挿入時異状：主キーである伝票番号がNULL不可のため、伝票なしの顧客を登録できない。`,
+          `多値従属性異状：第4正規形にしないと外部キーが設定できない。`,
+          `情報損失異状：第3正規形に分解すると元の伝票情報を復元できなくなる。`
+        ],
+        correctIndex: 1,
+        explanation: `伝票が発生する前に顧客だけを登録しようとすると、主キー「伝票番号」にNULLを入れることになり、実体整合性制約（主キーはNULL不可）に違反して登録できません。これが「タプル挿入時異状」です。第3正規形へ分解すれば情報無損失・関数従属性保存のままこの異状を解消できます。`
+      },
+      {
+        id: `ch6-q10`,
+        chapter: 6,
+        sectionId: `sec-6-3-1`,
+        sectionLabel: `6-3-1 SQL制約（参照制約）`,
+        category: `original-pm`,
+        sourceLabel: `オリジナル問題（5-5-2 科目B準拠）`,
+        prompt: `「組織（主キー：組織コード）」テーブルの組織コードを、「時間単価（主キー：組織コード, ランク）」テーブルが外部キーとして参照している。「組織」テーブルの行を削除しようとしたとき、参照制約オプションに SET NULL を指定できない理由として適切なものはどれか。`,
+        options: [
+          `SET NULL は主キーが単一列のテーブルでしか構文上使えないため。`,
+          `「時間単価」テーブルの組織コード列が主キーの一部であり、NULLに変更できないため。`,
+          `「組織」テーブルに上位組織コードがあると、SET NULL は常にデッドロックを起こすため。`,
+          `RESTRICT オプションと異なり、SET NULL はインデックスの更新が禁止されているため。`
+        ],
+        correctIndex: 1,
+        explanation: `教科書5-5-2（プロジェクト稼働管理システム）で出題された超重要ポイント！「時間単価」テーブルでは組織コードが複合主キーの一部になっているため、NOT NULL制約（主キーはNULL不可）と衝突して <code>ON DELETE SET NULL</code> を使うことができません。また、参照先の削除を防止したい場合は <code>RESTRICT</code> を使います。`
+      },
+      {
+        id: `ch6-q11`,
+        chapter: 6,
+        sectionId: `sec-6-3-1`,
+        sectionLabel: `6-3-2 ストレージ容量計算`,
+        category: `original-pm`,
+        sourceLabel: `オリジナル問題（物理設計・手計算）`,
+        prompt: `ページサイズが 4,000 バイト、空き領域率が 20% のデータページがある。このページに、1行あたりの格納長が 150 バイト（NULL判定用バイト含む）の行を格納するとき、1データページに格納できる最大行数は何行か。`,
+        options: [
+          `20 行`,
+          `21 行`,
+          `22 行`,
+          `26 行`
+        ],
+        correctIndex: 1,
+        explanation: `1ページで実際に使える領域は 4,000 × (1 − 0.20) ＝ 3,200 バイトです。これを1行の長さ 150 バイトで割ると 3,200 ÷ 150 ＝ 21.333… 行となります。テーブルの1行は複数ページに分けて格納されないため、端数は必ず<strong>切り捨て</strong>て「21行」が正解です！`
+      },
+      {
+        id: `ch6-q12`,
+        chapter: 6,
+        sectionId: `sec-6-3-1`,
+        sectionLabel: `6-3-2 ストレージ容量計算`,
+        category: `textbook`,
+        sourceLabel: `教科書 7-2-1 計算例準拠`,
+        prompt: `1データページ（ページサイズ 4,000 バイト）に平均 24 行格納できる「スケジュール」テーブルについて、見積行数が 1,200,000 行であるとき、必要なデータページ数とテーブル全体のデータ所要量の組合せとして適切なものはどれか。`,
+        options: [
+          `48,000 ページ ／ 192 百万バイト`,
+          `50,000 ページ ／ 200 百万バイト`,
+          `50,000 ページ ／ 180 百万バイト`,
+          `52,000 ページ ／ 208 百万バイト`
+        ],
+        correctIndex: 1,
+        explanation: `必要データページ数 ＝ 1,200,000 行 ÷ 24 行/ページ ＝ 50,000 ページ（割り切れない場合は必ず切り上げ！）。これにページサイズ 4,000 バイトを掛けると、50,000 × 4,000 ＝ 200,000,000 バイト ＝ 200 百万バイト（約200MB）となります。試験本番は電卓不可なので「120÷24＝5」とゼロの数を丁寧に数える練習が効果的です！`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (notebookAppApi + safe fallback)
+    // =========================================================================
+    let appState = {
+      chapter: 5,
+      mode: `explain`,
+      checkedSections: {},
+      answers: {},       // { questionId: { selectedIndex, isCorrect } }
+      bookmarks: {},     // { questionId: true }
+      streak: 0,
+      returnContext: null // { chapter, questionId, questionNumLabel }
+    };
+
+    let highlightedSectionTimer = null;
+
+    async function persistState() {
+      updateGlobalStats();
+      const statusEl = document.getElementById(`save-status-label`);
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusEl) statusEl.textContent = `進捗記録：自動保存済み`;
+        } else {
+          if (statusEl) statusEl.textContent = `進捗記録：セッション中（JSON保存可）`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `進捗記録：ローカル表示モード`;
+      }
+    }
+
+    async function loadPersistedState() {
+      const statusEl = document.getElementById(`save-status-label`);
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              chapter: saved.chapter === 6 ? 6 : 5,
+              mode: saved.mode === `quiz` ? `quiz` : `explain`,
+              checkedSections: saved.checkedSections && typeof saved.checkedSections === `object` ? saved.checkedSections : {},
+              answers: saved.answers && typeof saved.answers === `object` ? saved.answers : {},
+              bookmarks: saved.bookmarks && typeof saved.bookmarks === `object` ? saved.bookmarks : {},
+              streak: typeof saved.streak === `number` ? saved.streak : 0,
+              returnContext: saved.returnContext || null
+            };
+          }
+          if (statusEl) statusEl.textContent = `進捗記録：同期済み`;
+        } else {
+          if (statusEl) statusEl.textContent = `進捗記録：ブラウザ単体動作中`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `進捗記録：新規スタート`;
+      }
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & MUTUAL JUMP (Explanation <-> Questions)
+    // =========================================================================
+    function selectChapter(ch) {
+      appState.chapter = ch;
+      closeRoadmapNotice();
+      renderWorkspace();
+      persistState();
+    }
+
+    function selectMode(mode) {
+      appState.mode = mode;
+      if (mode === `quiz`) {
+        // Clear return bar if user manually switches to quiz
+        appState.returnContext = null;
+      }
+      renderWorkspace();
+      persistState();
+    }
+
+    function jumpToQuestionsForSection(ch, sectionId) {
+      appState.chapter = ch;
+      appState.mode = `quiz`;
+      appState.returnContext = null;
+      renderWorkspace();
+      const secFilter = document.getElementById(`filter-section`);
+      if (secFilter) {
+        secFilter.value = sectionId;
+      }
+      const srcFilter = document.getElementById(`filter-source`);
+      if (srcFilter) srcFilter.value = `all`;
+      const stFilter = document.getElementById(`filter-status`);
+      if (stFilter) stFilter.value = `all`;
+      renderQuizList();
+      persistState();
+      const quizEl = document.getElementById(`view-quiz`);
+      if (quizEl) quizEl.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function jumpToChapterQuiz() {
+      appState.mode = `quiz`;
+      appState.returnContext = null;
+      renderWorkspace();
+      clearQuizFilters();
+      persistState();
+      const quizEl = document.getElementById(`view-quiz`);
+      if (quizEl) quizEl.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function jumpToExplanation(ch, sectionId, questionId, qIndexLabel) {
+      appState.chapter = ch;
+      appState.mode = `explain`;
+      appState.returnContext = {
+        chapter: ch,
+        questionId: questionId,
+        questionNumLabel: qIndexLabel
+      };
+      renderWorkspace();
+      persistState();
+
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+        target.classList.add(`is-highlighted`);
+        if (highlightedSectionTimer) clearTimeout(highlightedSectionTimer);
+        highlightedSectionTimer = setTimeout(function() {
+          target.classList.remove(`is-highlighted`);
+        }, 1800);
+      }
+    }
+
+    function returnToOrigin() {
+      if (!appState.returnContext) return;
+      const ctx = appState.returnContext;
+      appState.chapter = ctx.chapter;
+      appState.mode = `quiz`;
+      appState.returnContext = null;
+      renderWorkspace();
+      clearQuizFilters();
+      persistState();
+
+      const qEl = document.getElementById(`card-` + ctx.questionId);
+      if (qEl) {
+        qEl.scrollIntoView({ behavior: `smooth`, block: `center` });
+        qEl.classList.add(`is-focused`);
+        setTimeout(function() {
+          qEl.classList.remove(`is-focused`);
+        }, 1800);
+      }
+    }
+
+    function dismissReturnBar() {
+      appState.returnContext = null;
+      renderReturnBar();
+      persistState();
+    }
+
+    function scrollToSection(sectionId) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+        target.classList.add(`is-highlighted`);
+        if (highlightedSectionTimer) clearTimeout(highlightedSectionTimer);
+        highlightedSectionTimer = setTimeout(function() {
+          target.classList.remove(`is-highlighted`);
+        }, 1400);
+      }
+    }
+
+    function previewChapterRoadmap(chNum) {
+      const notice = document.getElementById(`roadmap-notice`);
+      const text = document.getElementById(`roadmap-notice-text`);
+      const names = {
+        1: `第1章「データベースとは・分析基盤」`,
+        2: `第2章「データベースの基礎理論・正規化」`,
+        3: `第3章「データベース設計アプローチ」`,
+        4: `第4章「SQL（DDL / DML / 分析系SQL）」`,
+        7: `第7章「論理設計・物理設計」`,
+        8: `第8章「セキュリティ」`,
+        9: `第9章「最新技術（NoSQL・DWH・AI）」`
+      };
+      if (text && notice) {
+        text.textContent = `${names[chNum] || `第${chNum}章`} は今後の拡張対応パートです。現在はこのアプリで第5章（DBMS）と第6章（概念設計・設計実装）の全解説・体験ラボ・24問の演習を利用できます。`;
+        notice.classList.add(`is-visible`);
+      }
+    }
+
+    function closeRoadmapNotice() {
+      const notice = document.getElementById(`roadmap-notice`);
+      if (notice) notice.classList.remove(`is-visible`);
+    }
+
+    // =========================================================================
+    // 4. RENDERING WORKSPACE, TOC, QUIZ, STATS
+    // =========================================================================
+    function renderWorkspace() {
+      const ch = appState.chapter;
+      const mode = appState.mode;
+
+      // Chapter buttons & roadmap
+      const btnCh5 = document.getElementById(`btn-ch5`);
+      const btnCh6 = document.getElementById(`btn-ch6`);
+      const roadCh5 = document.getElementById(`road-ch5`);
+      const roadCh6 = document.getElementById(`road-ch6`);
+      if (btnCh5) btnCh5.classList.toggle(`is-active`, ch === 5);
+      if (btnCh6) btnCh6.classList.toggle(`is-active`, ch === 6);
+      if (roadCh5) roadCh5.classList.toggle(`is-active`, ch === 5);
+      if (roadCh6) roadCh6.classList.toggle(`is-active`, ch === 6);
+
+      // Mode buttons
+      const btnExp = document.getElementById(`btn-mode-explain`);
+      const btnQuiz = document.getElementById(`btn-mode-quiz`);
+      if (btnExp) btnExp.classList.toggle(`is-mode-active`, mode === `explain`);
+      if (btnQuiz) btnQuiz.classList.toggle(`is-mode-active`, mode === `quiz`);
+
+      // Main containers
+      const viewExp = document.getElementById(`view-explain`);
+      const viewQuiz = document.getElementById(`view-quiz`);
+      if (viewExp) viewExp.classList.toggle(`hidden-panel`, mode !== `explain`);
+      if (viewQuiz) viewQuiz.classList.toggle(`hidden-panel`, mode !== `quiz`);
+
+      // Chapter explanation sub-panels
+      const expCh5 = document.getElementById(`explain-ch5`);
+      const expCh6 = document.getElementById(`explain-ch6`);
+      if (expCh5) expCh5.classList.toggle(`hidden-panel`, ch !== 5);
+      if (expCh6) expCh6.classList.toggle(`hidden-panel`, ch !== 6);
+
+      renderToc();
+      renderCheckedSectionButtons();
+      populateQuizSectionFilter();
+      renderQuizHeader();
+      renderQuizList();
+      renderReturnBar();
+      updateGlobalStats();
+    }
+
+    function renderReturnBar() {
+      const bar = document.getElementById(`return-bar`);
+      const txt = document.getElementById(`return-bar-text`);
+      if (!bar || !txt) return;
+
+      if (appState.returnContext && appState.mode === `explain`) {
+        txt.textContent = `問題演習から解説を確認中：さきほど解いていた「${appState.returnContext.questionNumLabel}」へすぐ戻れます。`;
+        bar.classList.add(`is-visible`);
+      } else {
+        bar.classList.remove(`is-visible`);
+      }
+    }
+
+    function renderToc() {
+      const ch = appState.chapter;
+      const meta = CHAPTER_META[ch];
+      const tocList = document.getElementById(`toc-list`);
+      const tocLabel = document.getElementById(`toc-chapter-label`);
+      const tocBadge = document.getElementById(`toc-progress-badge`);
+      if (!meta || !tocList) return;
+
+      if (tocLabel) tocLabel.textContent = `第${ch}章 目次`;
+
+      let doneCount = 0;
+      let html = ``;
+      meta.sections.forEach(function(sec) {
+        const isDone = Boolean(appState.checkedSections[sec.id]);
+        if (isDone) doneCount++;
+        html += `
+          <li>
+            <button type="button" class="toc-item-btn ${isDone ? `is-done` : ``}" onclick="scrollToSection('${sec.id}')">
+              <span><span class="toc-num">${sec.num}</span>${sec.label}</span>
+              <span class="toc-done-mark">${isDone ? `✓` : `→`}</span>
+            </button>
+          </li>
+        `;
+      });
+      tocList.innerHTML = html;
+      if (tocBadge) tocBadge.textContent = `${doneCount} / ${meta.sections.length}`;
+    }
+
+    function renderCheckedSectionButtons() {
+      const allSections = CHAPTER_META[5].sections.concat(CHAPTER_META[6].sections);
+      allSections.forEach(function(sec) {
+        const btn = document.getElementById(`chk-` + sec.id);
+        if (!btn) return;
+        const checked = Boolean(appState.checkedSections[sec.id]);
+        btn.classList.toggle(`is-checked`, checked);
+        btn.innerHTML = checked ? `<span>✓ 理解チェック済</span>` : `<span>□□□ 理解した</span>`;
+      });
+    }
+
+    function toggleSectionCheck(sectionId) {
+      appState.checkedSections[sectionId] = !appState.checkedSections[sectionId];
+      renderToc();
+      renderCheckedSectionButtons();
+      persistState();
+    }
+
+    function populateQuizSectionFilter() {
+      const sel = document.getElementById(`filter-section`);
+      if (!sel) return;
+      const prev = sel.value;
+      const meta = CHAPTER_META[appState.chapter];
+      let html = `<option value="all">すべての単元</option>`;
+      meta.sections.forEach(function(sec) {
+        html += `<option value="${sec.id}">${sec.num} ${sec.label}</option>`;
+      });
+      sel.innerHTML = html;
+      const valid = meta.sections.some(function(s) { return s.id === prev; });
+      sel.value = valid ? prev : `all`;
+    }
+
+    function renderQuizHeader() {
+      const meta = CHAPTER_META[appState.chapter];
+      const kicker = document.getElementById(`quiz-kicker`);
+      const title = document.getElementById(`quiz-title`);
+      const desc = document.getElementById(`quiz-desc`);
+      if (kicker) kicker.textContent = meta.kicker;
+      if (title) title.textContent = meta.title + ` 演習問題`;
+      if (desc) desc.textContent = meta.desc;
+    }
+
+    function clearQuizFilters() {
+      const src = document.getElementById(`filter-source`);
+      const sec = document.getElementById(`filter-section`);
+      const st = document.getElementById(`filter-status`);
+      if (src) src.value = `all`;
+      if (sec) sec.value = `all`;
+      if (st) st.value = `all`;
+      renderQuizList();
+    }
+
+    function jumpToFirstUnanswered() {
+      const chQuestions = QUESTIONS.filter(function(q) { return q.chapter === appState.chapter; });
+      const target = chQuestions.find(function(q) { return !appState.answers[q.id]; });
+      if (!target) {
+        clearQuizFilters();
+        return;
+      }
+      clearQuizFilters();
+      const el = document.getElementById(`card-` + target.id);
+      if (el) {
+        el.scrollIntoView({ behavior: `smooth`, block: `center` });
+        el.classList.add(`is-focused`);
+        setTimeout(function() { el.classList.remove(`is-focused`); }, 1600);
+      }
+    }
+
+    function renderQuizList() {
+      const container = document.getElementById(`question-list`);
+      if (!container) return;
+
+      const srcFilter = (document.getElementById(`filter-source`) || {}).value || `all`;
+      const secFilter = (document.getElementById(`filter-section`) || {}).value || `all`;
+      const stFilter = (document.getElementById(`filter-status`) || {}).value || `all`;
+
+      const chQuestions = QUESTIONS.filter(function(q) { return q.chapter === appState.chapter; });
+      const filtered = chQuestions.filter(function(q) {
+        if (srcFilter !== `all` && q.category !== srcFilter) return false;
+        if (secFilter !== `all` && q.sectionId !== secFilter) return false;
+        const ans = appState.answers[q.id];
+        const isBookmarked = Boolean(appState.bookmarks[q.id]);
+        if (stFilter === `unanswered` && ans) return false;
+        if (stFilter === `correct` && (!ans || !ans.isCorrect)) return false;
+        if (stFilter === `review` && !isBookmarked && !(ans && !ans.isCorrect)) return false;
+        return true;
+      });
+
+      // Update chapter quiz stats
+      let chCorrect = 0;
+      let chAnswered = 0;
+      let chReview = 0;
+      chQuestions.forEach(function(q) {
+        const ans = appState.answers[q.id];
+        if (ans) {
+          chAnswered++;
+          if (ans.isCorrect) chCorrect++;
+        }
+        if (appState.bookmarks[q.id] || (ans && !ans.isCorrect)) {
+          chReview++;
+        }
+      });
+
+      const chScoreEl = document.getElementById(`quiz-ch-score`);
+      const chRateEl = document.getElementById(`quiz-ch-rate`);
+      const visEl = document.getElementById(`quiz-visible-count`);
+      const sumEl = document.getElementById(`quiz-filter-summary`);
+      const revEl = document.getElementById(`quiz-review-count`);
+
+      if (chScoreEl) chScoreEl.textContent = `${chCorrect} / ${chQuestions.length}`;
+      if (chRateEl) chRateEl.textContent = chAnswered > 0 ? `正答率 ${Math.round((chCorrect / chAnswered) * 100)}%（${chAnswered}問回答）` : `まだ未回答です`;
+      if (visEl) visEl.textContent = `${filtered.length} 問`;
+      if (sumEl) sumEl.textContent = filtered.length === chQuestions.length ? `全問表示中` : `条件で絞り込み中`;
+      if (revEl) revEl.textContent = `${chReview} 問`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3 style="margin: 0 0 var(--space-xs) 0; font-family: var(--font-headline);">該当する問題がありません</h3>
+            <p style="margin: 0 0 var(--space-md) 0; color: var(--on-surface-variant);">現在の絞り込み条件に一致する問題が見つかりませんでした。条件を解除して全問題を表示できます。</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="clearQuizFilters()">絞り込みをすべて解除する</button>
+          </div>
+        `;
+        return;
+      }
+
+      const optionKeys = [`ア`, `イ`, `ウ`, `エ`];
+      let html = ``;
+
+      filtered.forEach(function(q, idx) {
+        const globalNum = chQuestions.findIndex(function(item) { return item.id === q.id; }) + 1;
+        const ans = appState.answers[q.id];
+        const isBookmarked = Boolean(appState.bookmarks[q.id]);
+        const cardStateClass = ans ? (ans.isCorrect ? `is-correct` : `is-wrong`) : ``;
+
+        let tagClass = `textbook`;
+        let tagText = `教科書・過去問`;
+        if (q.category === `original-am`) {
+          tagClass = `original-am`;
+          tagText = `オリジナル・基礎`;
+        } else if (q.category === `original-pm`) {
+          tagClass = `original-pm`;
+          tagText = `オリジナル・科目B/計算`;
+        }
+
+        const qNumLabel = `第${q.chapter}章 問${globalNum}`;
+
+        let optionsHtml = ``;
+        q.options.forEach(function(opt, optIdx) {
+          let cls = `option-btn`;
+          if (ans) {
+            if (optIdx === q.correctIndex) {
+              cls += ` is-right`;
+            } else if (optIdx === ans.selectedIndex && !ans.isCorrect) {
+              cls += ` is-wrong`;
+            }
+          }
+          optionsHtml += `
+            <button type="button" class="${cls}" ${ans ? `disabled` : ``} onclick="submitAnswer('${q.id}', ${optIdx})">
+              <span class="option-key">${optionKeys[optIdx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+
+        let feedbackHtml = ``;
+        if (ans) {
+          feedbackHtml = `
+            <div class="q-feedback">
+              <div class="q-verdict ${ans.isCorrect ? `ok` : `ng`}">
+                ${ans.isCorrect ? `✓ 正解！（正解：${optionKeys[q.correctIndex]}）` : `✕ 惜しい！（あなたの解答：${optionKeys[ans.selectedIndex]} ／ 正解：${optionKeys[q.correctIndex]}）`}
+              </div>
+              <p style="margin: 0;">${q.explanation}</p>
+              <div class="q-footer-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="jumpToExplanation(${q.chapter}, '${q.sectionId}', '${q.id}', '${qNumLabel}')">
+                  📖 解説（${q.sectionLabel}）に戻って確認する
+                </button>
+                <button type="button" class="btn btn-sm" onclick="retryQuestion('${q.id}')">
+                  この問題を解き直す
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <article class="q-card ${cardStateClass}" id="card-${q.id}">
+            <div class="q-head">
+              <div class="q-meta">
+                <span class="index-num">Q${String(globalNum).padStart(2, `0`)}</span>
+                <span class="q-tag ${tagClass}">${tagText}</span>
+                <span class="q-source">${q.sourceLabel}</span>
+              </div>
+              <div class="control-group">
+                <button type="button" class="btn btn-sm" onclick="toggleBookmark('${q.id}')">
+                  ${isBookmarked ? `★ 復習リスト済` : `☆ 後で復習`}
+                </button>
+                <button type="button" class="btn btn-sm" onclick="jumpToExplanation(${q.chapter}, '${q.sectionId}', '${q.id}', '${qNumLabel}')">
+                  📖 解説を見る
+                </button>
+              </div>
+            </div>
+            <p class="q-prompt">${q.prompt.replace(/\n/g, `<br>`)}</p>
+            <div class="options-grid">
+              ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function submitAnswer(questionId, selectedIndex) {
+      const q = QUESTIONS.find(function(item) { return item.id === questionId; });
+      if (!q) return;
+      const isCorrect = selectedIndex === q.correctIndex;
+      appState.answers[questionId] = {
+        selectedIndex: selectedIndex,
+        isCorrect: isCorrect
+      };
+      if (isCorrect) {
+        appState.streak = (appState.streak || 0) + 1;
+      } else {
+        appState.streak = 0;
+      }
+      renderQuizList();
+      persistState();
+    }
+
+    function retryQuestion(questionId) {
+      delete appState.answers[questionId];
+      renderQuizList();
+      persistState();
+    }
+
+    function toggleBookmark(questionId) {
+      if (appState.bookmarks[questionId]) {
+        delete appState.bookmarks[questionId];
+      } else {
+        appState.bookmarks[questionId] = true;
+      }
+      renderQuizList();
+      persistState();
+    }
+
+    function updateGlobalStats() {
+      const totalSections = CHAPTER_META[5].sections.length + CHAPTER_META[6].sections.length;
+      let readCount = 0;
+      CHAPTER_META[5].sections.concat(CHAPTER_META[6].sections).forEach(function(sec) {
+        if (appState.checkedSections[sec.id]) readCount++;
+      });
+
+      let correctCount = 0;
+      let answeredCount = 0;
+      let reviewCount = 0;
+      QUESTIONS.forEach(function(q) {
+        const ans = appState.answers[q.id];
+        if (ans) {
+          answeredCount++;
+          if (ans.isCorrect) correctCount++;
+        }
+        if (appState.bookmarks[q.id] || (ans && !ans.isCorrect)) {
+          reviewCount++;
+        }
+      });
+
+      const secReadEl = document.getElementById(`stat-sections-read`);
+      const secPctEl = document.getElementById(`stat-sections-pct`);
+      const scoreEl = document.getElementById(`stat-quiz-score`);
+      const accEl = document.getElementById(`stat-quiz-acc`);
+      const streakEl = document.getElementById(`stat-streak`);
+      const bmEl = document.getElementById(`stat-bookmark-count`);
+
+      if (secReadEl) secReadEl.textContent = `${readCount} / ${totalSections}`;
+      if (secPctEl) secPctEl.textContent = `進捗 ${Math.round((readCount / totalSections) * 100)}%`;
+      if (scoreEl) scoreEl.textContent = `${correctCount} / ${QUESTIONS.length}`;
+      if (accEl) accEl.textContent = answeredCount > 0 ? `回答 ${answeredCount}問（${Math.round((correctCount / answeredCount) * 100)}%）` : `回答 0問`;
+      if (streakEl) streakEl.textContent = `${appState.streak || 0}`;
+      if (bmEl) bmEl.textContent = `要復習 ${reviewCount}問`;
+    }
+
+    // =========================================================================
+    // 5. EXPORT / IMPORT / SAFE INLINE RESET
+    // =========================================================================
+    function exportProgress() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: jsonStr,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `db_specialist_study_progress.json`
+        });
+      } else {
+        const blob = new Blob([jsonStr], { type: `application/json` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `db_specialist_study_progress.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function toggleImportDrawer() {
+      const drawer = document.getElementById(`import-drawer`);
+      if (drawer) drawer.classList.toggle(`is-visible`);
+    }
+
+    function applyImportedProgress() {
+      const input = document.getElementById(`import-json-input`);
+      const msg = document.getElementById(`import-status-msg`);
+      if (!input || !msg) return;
+      try {
+        const parsed = JSON.parse(input.value);
+        if (!parsed || typeof parsed !== `object`) throw new Error(`Invalid JSON`);
+        appState.chapter = parsed.chapter === 6 ? 6 : 5;
+        appState.mode = parsed.mode === `quiz` ? `quiz` : `explain`;
+        appState.checkedSections = parsed.checkedSections || {};
+        appState.answers = parsed.answers || {};
+        appState.bookmarks = parsed.bookmarks || {};
+        appState.streak = typeof parsed.streak === `number` ? parsed.streak : 0;
+        msg.textContent = `学習記録を復元しました！`;
+        renderWorkspace();
+        persistState();
+      } catch (e) {
+        msg.textContent = `エラー：有効な学習記録JSONではないため復元できませんでした。保存したJSONをそのまま貼り付けてください。`;
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度押すと全消去`;
+        btn.classList.add(`btn-gold`);
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `学習記録をリセット`;
+            btn.classList.remove(`btn-gold`);
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `学習記録をリセット`;
+      btn.classList.remove(`btn-gold`);
+      appState = {
+        chapter: appState.chapter,
+        mode: appState.mode,
+        checkedSections: {},
+        answers: {},
+        bookmarks: {},
+        streak: 0,
+        returnContext: null
+      };
+      renderWorkspace();
+      persistState();
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE MINI-LABS (5 Labs)
+    // =========================================================================
+
+    // LAB 1: Join Algorithm Cost Simulator
+    function updateJoinLabFromSlider(val) {
+      const numEl = document.getElementById(`join-rows-num`);
+      if (numEl) numEl.value = val;
+      renderJoinLab();
+    }
+
+    function updateJoinLabFromNumber(val) {
+      const sliderEl = document.getElementById(`join-rows-slider`);
+      let num = parseInt(val, 10);
+      if (isNaN(num)) num = 100;
+      if (num < 100) num = 100;
+      if (num > 50000) num = 50000;
+      if (sliderEl) sliderEl.value = num;
+      renderJoinLab();
+    }
+
+    function renderJoinLab() {
+      const sliderEl = document.getElementById(`join-rows-slider`);
+      const envEl = document.getElementById(`join-env-select`);
+      if (!sliderEl || !envEl) return;
+
+      const n = parseInt(sliderEl.value, 10) || 5000;
+      const env = envEl.value;
+
+      const rowsLabel = document.getElementById(`join-rows-val`);
+      if (rowsLabel) rowsLabel.textContent = n.toLocaleString();
+
+      const nestedOps = n * n;
+      const mergeOps = Math.round(n * Math.log2(n));
+      const hashOps = n * 2;
+
+      const nestedEl = document.getElementById(`val-nested`);
+      const mergeEl = document.getElementById(`val-merge`);
+      const hashEl = document.getElementById(`val-hash`);
+      const barNested = document.getElementById(`bar-nested`);
+      const barMerge = document.getElementById(`bar-merge`);
+      const barHash = document.getElementById(`bar-hash`);
+      const commentEl = document.getElementById(`join-lab-comment`);
+
+      if (nestedEl) nestedEl.textContent = nestedOps.toLocaleString() + ` 回`;
+      if (mergeEl) mergeEl.textContent = mergeOps.toLocaleString() + ` 回`;
+      if (hashEl) hashEl.textContent = hashOps.toLocaleString() + ` 回`;
+
+      if (barNested) barNested.style.width = `100%`;
+      if (barMerge) barMerge.style.width = Math.max(2, Math.min(100, (mergeOps / nestedOps) * 100 * 6)).toFixed(1) + `%`;
+      if (barHash) barHash.style.width = Math.max(1.5, Math.min(100, (hashOps / nestedOps) * 100 * 6)).toFixed(1) + `%`;
+
+      if (commentEl) {
+        const ratio = Math.round(nestedOps / hashOps);
+        if (env === `distributed`) {
+          commentEl.textContent = `分散環境ではさらにネットワーク転送コストが加わります！セミジョイン法なら「結合列だけ」を先に送るため、テーブル全列を送るよりも通信量を大幅に削減できます。`;
+        } else {
+          commentEl.textContent = `${n.toLocaleString()}行同士の結合では、入れ子ループ法はハッシュジョイン法の約 ${ratio.toLocaleString()} 倍もの比較回数が必要になります。`;
+        }
+      }
+    }
+
+    // LAB 2: Isolation Level & 3 Anomalies Simulator
+    function renderIsolationLab() {
+      const levelEl = document.getElementById(`iso-level-select`);
+      const anomEl = document.getElementById(`iso-anomaly-select`);
+      const outEl = document.getElementById(`iso-lab-output`);
+      if (!levelEl || !anomEl || !outEl) return;
+
+      const level = levelEl.value;
+      const anom = anomEl.value;
+
+      const matrix = {
+        RU: { dirty: true, nonrep: true, phantom: true },
+        RC: { dirty: false, nonrep: true, phantom: true },
+        RR: { dirty: false, nonrep: false, phantom: true },
+        SR: { dirty: false, nonrep: false, phantom: false }
+      };
+
+      const scenarios = {
+        dirty: {
+          title: `ダーティリード（未コミット変更の読込）`,
+          timeline: `T2が在庫を 10→5 にUPDATE（まだ未コミット） → T1が在庫を読んで「5」を取得 → 直後にT2がROLLBACKして在庫は10に戻る！T1は存在しない幻の「5」で計算を続けてしまう。`
+        },
+        nonrep: {
+          title: `アンリピータブルリード（同じ行の再読込で値変化）`,
+          timeline: `T1が在庫を読んで「10」を取得 → その間にT2が在庫を 10→5 にUPDATEしてCOMMIT → T1がもう一度同じ行を読むと「5」に変わっている！`
+        },
+        phantom: {
+          title: `ファントムリード（条件検索での新規行出現）`,
+          timeline: `T1が「部門=営業の社員」を検索し5件取得 → その間にT2が営業部の新入社員を1件INSERTしてCOMMIT → T1が再検索すると6件に増えている！`
+        }
+      };
+
+      const occurs = matrix[level][anom];
+      const sc = scenarios[anom];
+
+      const badge = function(flag) {
+        return flag
+          ? `<span class="status-chip ng">✕ 発生し得る</span>`
+          : `<span class="status-chip ok">○ 防げる</span>`;
+      };
+
+      outEl.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+          <strong>${sc.title}</strong>
+          ${occurs ? `<span class="status-chip ng">この設定では異状が発生します！</span>` : `<span class="status-chip ok">この設定なら安全に防げます！</span>`}
+        </div>
+        <p style="margin: 0 0 var(--space-md) 0; font-size: var(--label-size); color: var(--on-surface-variant);">${sc.timeline}</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>分離レベル</th>
+                <th>ダーティリード</th>
+                <th>アンリピータブルリード</th>
+                <th>ファントムリード</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="${level === `RU` ? `background: var(--tertiary-tint); font-weight: 700;` : ``}">
+                <td>READ UNCOMMITTED</td><td>${badge(true)}</td><td>${badge(true)}</td><td>${badge(true)}</td>
+              </tr>
+              <tr style="${level === `RC` ? `background: var(--tertiary-tint); font-weight: 700;` : ``}">
+                <td>READ COMMITTED</td><td>${badge(false)}</td><td>${badge(true)}</td><td>${badge(true)}</td>
+              </tr>
+              <tr style="${level === `RR` ? `background: var(--tertiary-tint); font-weight: 700;` : ``}">
+                <td>REPEATABLE READ</td><td>${badge(false)}</td><td>${badge(false)}</td><td>${badge(true)}</td>
+              </tr>
+              <tr style="${level === `SR` ? `background: var(--tertiary-tint); font-weight: 700;` : ``}">
+                <td>SERIALIZABLE</td><td>${badge(false)}</td><td>${badge(false)}</td><td>${badge(false)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // LAB 3: WAL & Crash Recovery Trace
+    function renderWalLab() {
+      const sel = document.getElementById(`wal-case-select`);
+      const out = document.getElementById(`wal-lab-output`);
+      if (!sel || !out) return;
+
+      const cases = {
+        tx_abort: {
+          title: `トランザクション障害（アプリ異常・制約違反など）`,
+          steps: [
+            `1. 実行中のトランザクションT1でエラーが発生し、処理が中断。`,
+            `2. 更新前ログ（UNDOログ）を参照し、メモリ・DB上の変更をトランザクション開始前の状態へ戻す（ロールバック）。`,
+            `3. 他の正常なトランザクションには影響を与えずに業務を継続する。`
+          ],
+          tag: `UNDO（ロールバック）のみ`
+        },
+        sw_crash: {
+          title: `ソフトウェア障害（DBMS・OSダウンによるメモリ内容消失）`,
+          steps: [
+            `1. チェックポイント以前にディスクへ書き出されたデータは安全。チェックポイント後に動きがあった T1（コミット済）と T2（未コミット）をログで確認。`,
+            `2. T1はコミット時にWALで「更新後ログ（REDO）」がディスクへ出力済み。まだDB本体へ書かれていない可能性があるので更新後ログで再実行（ロールフォワード）。`,
+            `3. T2はコミット前にダウンしたため、更新前ログ（UNDO）で変更を取り消す（ロールバック）。`
+          ],
+          tag: `T1: REDO（ロールフォワード） / T2: UNDO（ロールバック）`
+        },
+        hw_disk: {
+          title: `ハードウェア障害（記憶装置・ディスク故障）`,
+          steps: [
+            `1. ディスク自体が破損してDBファイルが読めないため、事前に取得していた最新のフルバックアップ（＋増分/差分バックアップ）を別の正常ディスクへ復元する。`,
+            `2. バックアップ取得時点から障害発生直前までにコミットされた変更を、別媒体に保管していたアーカイブ後ログ（更新後ログ）を使ってすべてロールフォワード（REDO）する。`,
+            `3. これにより、障害直前までコミット済みだった最新状態が完全に蘇る（ACIDの耐久性）。`
+          ],
+          tag: `バックアップ復元 ＋ REDO（ロールフォワード）`
+        }
+      };
+
+      const data = cases[sel.value] || cases.sw_crash;
+      out.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+          <strong>${data.title}</strong>
+          <span class="status-chip mid">${data.tag}</span>
+        </div>
+        <ol style="margin: 0; padding-left: var(--space-lg);">
+          ${data.steps.map(function(s) { return `<li style="margin-bottom: var(--space-xs);">${s}</li>`; }).join(``)}
+        </ol>
+      `;
+    }
+
+    // LAB 4: E-R Diagram & Relation Schema Converter
+    function renderErLab() {
+      const sel = document.getElementById(`er-pattern-select`);
+      const out = document.getElementById(`er-lab-output`);
+      if (!sel || !out) return;
+
+      const patterns = {
+        '1toN': {
+          svg: `
+            <svg viewBox="0 0 600 100" width="100%" style="max-width: 600px; display: block;" aria-hidden="true">
+              <rect x="30" y="25" width="150" height="50" rx="4" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="105" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">部署 (1)</text>
+              <line x1="180" y1="50" x2="390" y2="50" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="390,50 378,43 378,57" fill="var(--outline)"/>
+              <text x="285" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">1 対 多（多側に外部キー）</text>
+              <rect x="395" y="25" width="170" height="50" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+              <text x="480" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">社員 (*)</text>
+            </svg>
+          `,
+          schema: `部署（<span class="pk-line">部署コード</span>, 部署名）\n社員（<span class="pk-line">社員番号</span>, 社員名, <span class="fk-line">部署コード</span>）`,
+          rule: `「1対多」では必ず「多」側（社員）のテーブルに、「1」側（部署）の主キーを外部キー（破線下線）として置きます。`
+        },
+        'NtoM': {
+          svg: `
+            <svg viewBox="0 0 640 110" width="100%" style="max-width: 640px; display: block;" aria-hidden="true">
+              <rect x="20" y="30" width="130" height="50" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+              <text x="85" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">注文</text>
+              <line x1="150" y1="55" x2="230" y2="55" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="230,55 218,48 218,62" fill="var(--outline)"/>
+              <rect x="235" y="25" width="170" height="60" rx="4" fill="var(--tertiary-tint)" stroke="var(--tertiary)" stroke-width="2"/>
+              <text x="320" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tertiary)">注文明細</text>
+              <text x="320" y="70" text-anchor="middle" font-size="10" fill="var(--on-surface)">(連関エンティティ)</text>
+              <line x1="490" y1="55" x2="410" y2="55" stroke="var(--outline)" stroke-width="2"/>
+              <polygon points="410,55 422,48 422,62" fill="var(--outline)"/>
+              <rect x="490" y="30" width="130" height="50" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+              <text x="555" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">商品</text>
+            </svg>
+          `,
+          schema: `注文（<span class="pk-line">注文番号</span>, 注文日）\n商品（<span class="pk-line">商品コード</span>, 商品名, 単価）\n注文明細（<span class="pk-line fk-line">注文番号</span>, <span class="pk-line fk-line">商品コード</span>, 数量）`,
+          rule: `「多対多」はRDBMSに直接実装できないため、間に「連関エンティティ（注文明細）」を挟みます。連関エンティティは両側の主キーを「外部キー兼複合主キー（実線＋破線）」として持ちます。`
+        },
+        '1to1': {
+          svg: `
+            <svg viewBox="0 0 600 100" width="100%" style="max-width: 600px; display: block;" aria-hidden="true">
+              <rect x="30" y="25" width="150" height="50" rx="4" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="105" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">社員 (1)</text>
+              <line x1="180" y1="50" x2="400" y2="50" stroke="var(--outline)" stroke-width="2"/>
+              <text x="290" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">1 対 1（どちらに置いてもOK）</text>
+              <rect x="400" y="25" width="160" height="50" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+              <text x="480" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">社員証 (1)</text>
+            </svg>
+          `,
+          schema: `社員（<span class="pk-line">社員番号</span>, 社員名）\n社員証（<span class="pk-line">社員証番号</span>, 発行日, <span class="fk-line">社員番号</span>）\n※ 社員側に社員証番号を持たせてもよい`,
+          rule: `「1対1」ではどちら側のテーブルに相手の主キーを外部キーとして追加しても実装可能です（ただしNULLになりにくい側へ置くのが実務上の定石）。`
+        },
+        'subtype_ex': {
+          svg: `
+            <svg viewBox="0 0 600 130" width="100%" style="max-width: 600px; display: block;" aria-hidden="true">
+              <rect x="220" y="10" width="160" height="40" rx="4" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="300" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="var(--secondary)">拠点 [拠点区分]</text>
+              <line x1="300" y1="50" x2="300" y2="70" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="110" y1="70" x2="490" y2="70" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="110" y1="70" x2="110" y2="85" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="300" y1="70" x2="300" y2="85" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="490" y1="70" x2="490" y2="85" stroke="var(--outline)" stroke-width="1.5"/>
+              <rect x="40" y="85" width="140" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)"/>
+              <text x="110" y="107" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">工場</text>
+              <rect x="230" y="85" width="140" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)"/>
+              <text x="300" y="107" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">物流センタ</text>
+              <rect x="420" y="85" width="140" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--outline)"/>
+              <text x="490" y="107" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">営業所</text>
+            </svg>
+          `,
+          schema: `拠点（<span class="pk-line">拠点コード</span>, 拠点名, 住所, [拠点区分]）\n工場（<span class="pk-line fk-line">拠点コード</span>, 生産ライン数）\n物流センタ（<span class="pk-line fk-line">拠点コード</span>, 保管面積）\n営業所（<span class="pk-line fk-line">拠点コード</span>, 担当エリア）`,
+          rule: `どれか1つだけに該当する「排他的サブタイプ」では、1つの切り口（拠点区分）で分類し、各サブタイプがスーパタイプの主キーを主キー兼外部キーとして受け継ぎます。`
+        },
+        'subtype_co': {
+          svg: `
+            <svg viewBox="0 0 600 130" width="100%" style="max-width: 600px; display: block;" aria-hidden="true">
+              <rect x="215" y="10" width="170" height="40" rx="4" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="300" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="var(--secondary)">取引先 (共存的)</text>
+              <line x1="250" y1="50" x2="150" y2="85" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="350" y1="50" x2="450" y2="85" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="150" y="72" text-anchor="end" font-size="10" fill="var(--tertiary)">仕入区分</text>
+              <text x="450" y="72" text-anchor="start" font-size="10" fill="var(--tertiary)">販売区分</text>
+              <rect x="70" y="85" width="160" height="36" rx="4" fill="var(--tertiary-tint)" stroke="var(--tertiary)"/>
+              <text x="150" y="107" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">仕入先</text>
+              <rect x="370" y="85" width="160" height="36" rx="4" fill="var(--positive-tint)" stroke="var(--positive)"/>
+              <text x="450" y="107" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">販売先</text>
+            </svg>
+          `,
+          schema: `取引先（<span class="pk-line">取引先コード</span>, 会社名, 仕入先フラグ, 販売先フラグ）\n仕入先（<span class="pk-line fk-line">取引先コード</span>, 仕入締日）\n販売先（<span class="pk-line fk-line">取引先コード</span>, 与信限度額）`,
+          rule: `同じ会社から商品を仕入れつつ販売もする「共存的サブタイプ」は、1つの区分値では表現できないため、役割ごとに「切り口を分けて」管理します！`
+        },
+        'recursive': {
+          svg: `
+            <svg viewBox="0 0 600 110" width="100%" style="max-width: 600px; display: block;" aria-hidden="true">
+              <rect x="190" y="30" width="160" height="50" rx="4" fill="var(--secondary-tint)" stroke="var(--secondary)" stroke-width="2"/>
+              <text x="270" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="var(--secondary)">組織</text>
+              <path d="M350 42 C 420 15, 420 95, 354 68" fill="none" stroke="var(--outline)" stroke-width="2" marker-end="url(#arrow)"/>
+              <text x="430" y="58" font-size="11" font-weight="600" fill="var(--on-surface)">1（上位）対 多（下位）</text>
+            </svg>
+          `,
+          schema: `組織（<span class="pk-line">組織コード</span>, 組織名, <span class="fk-line">上位組織コード</span>）\n※ 最上位組織は上位組織コードが NULL`,
+          rule: `階層構造は同じエンティティタイプ自身に1対多の矢印（再帰的リレーションシップ）を引き、親の主キーを「上位組織コード」などの別名で外部キーに設定します。登録時は上位組織から先に登録する必要があります。`
+        }
+      };
+
+      const data = patterns[sel.value] || patterns['NtoM'];
+      out.innerHTML = `
+        <div class="diagram-box" style="margin-bottom: var(--space-sm);">${data.svg}</div>
+        <div class="code-box" style="margin-bottom: var(--space-sm);"><strong>関係スキーマ（実線＝主キー / 破線＝外部キー）</strong>\n${data.schema}</div>
+        <p style="margin: 0; font-size: var(--label-size); color: var(--secondary); font-weight: 600;">${data.rule}</p>
+      `;
+    }
+
+    // LAB 5: Storage Capacity Calculator
+    function loadStoragePreset(type) {
+      const pSize = document.getElementById(`cap-pagesize`);
+      const pFree = document.getElementById(`cap-free`);
+      const pRow = document.getElementById(`cap-rowbytes`);
+      const pNull = document.getElementById(`cap-nullcols`);
+      const pRows = document.getElementById(`cap-rows`);
+      if (!pSize || !pFree || !pRow || !pNull || !pRows) return;
+
+      if (type === `textbook`) {
+        pSize.value = 4000;
+        pFree.value = 10;
+        pRow.value = 147;
+        pNull.value = 1;
+        pRows.value = 1200000;
+      } else {
+        pSize.value = 4000;
+        pFree.value = 20;
+        pRow.value = 148;
+        pNull.value = 2;
+        pRows.value = 100000;
+      }
+      renderStorageLab();
+    }
+
+    function renderStorageLab() {
+      const out = document.getElementById(`storage-lab-output`);
+      const pageSize = Math.max(512, parseInt((document.getElementById(`cap-pagesize`) || {}).value, 10) || 4000);
+      const freeRate = Math.min(80, Math.max(0, parseFloat((document.getElementById(`cap-free`) || {}).value) || 0));
+      const baseRowBytes = Math.max(1, parseInt((document.getElementById(`cap-rowbytes`) || {}).value, 10) || 147);
+      const nullCols = Math.max(0, parseInt((document.getElementById(`cap-nullcols`) || {}).value, 10) || 0);
+      const estRows = Math.max(1, parseInt((document.getElementById(`cap-rows`) || {}).value, 10) || 1200000);
+      if (!out) return;
+
+      const totalRowBytes = baseRowBytes + nullCols;
+      const usablePageBytes = Math.floor(pageSize * (1 - freeRate / 100));
+      const rowsPerPageRaw = usablePageBytes / totalRowBytes;
+      const rowsPerPage = Math.max(1, Math.floor(rowsPerPageRaw));
+      const neededPagesRaw = estRows / rowsPerPage;
+      const neededPages = Math.ceil(neededPagesRaw);
+      const totalBytes = neededPages * pageSize;
+      const totalMB = totalBytes / 1000000;
+
+      out.innerHTML = `
+        <div class="stats-strip" style="margin-bottom: var(--space-md);">
+          <div class="figure-card">
+            <span class="label">1行格納長 (NULL込)</span>
+            <div class="value">${totalRowBytes} B</div>
+            <div class="sub">${baseRowBytes}B + NULL用${nullCols}B</div>
+          </div>
+          <div class="figure-card">
+            <span class="label">1頁格納行数 (切り捨て)</span>
+            <div class="value">${rowsPerPage} 行</div>
+            <div class="sub">${usablePageBytes} ÷ ${totalRowBytes} = ${rowsPerPageRaw.toFixed(2)}</div>
+          </div>
+          <div class="figure-card">
+            <span class="label">総データ所要量</span>
+            <div class="value">${totalMB.toLocaleString(undefined, { maximumFractionDigits: 2 })} MB</div>
+            <div class="sub">${neededPages.toLocaleString()} 頁 (切り上げ)</div>
+          </div>
+        </div>
+        <div class="code-box"><strong>手計算ステップ：</strong>
+1. 有効ページ領域 ＝ ${pageSize.toLocaleString()} B × (1 − ${(freeRate / 100).toFixed(2)}) ＝ <strong>${usablePageBytes.toLocaleString()} B</strong>
+2. 1行の格納長 ＝ ${baseRowBytes} B ＋ NULL許可列(${nullCols} × 1 B) ＝ <strong>${totalRowBytes} B</strong>
+3. 1ページ格納行数 ＝ floor(${usablePageBytes.toLocaleString()} ÷ ${totalRowBytes}) ＝ floor(${rowsPerPageRaw.toFixed(2)}) ＝ <strong>${rowsPerPage} 行/ページ（必ず切り捨て）</strong>
+4. 必要ページ数 ＝ ceil(${estRows.toLocaleString()} ÷ ${rowsPerPage}) ＝ ceil(${neededPagesRaw.toFixed(2)}) ＝ <strong>${neededPages.toLocaleString()} ページ（必ず切り上げ）</strong>
+5. データ所要量 ＝ ${neededPages.toLocaleString()} ページ × ${pageSize.toLocaleString()} B ＝ <strong>${totalBytes.toLocaleString()} バイト（約 ${totalMB.toLocaleString(undefined, { maximumFractionDigits: 2 })} 百万バイト）</strong></div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      await loadPersistedState();
+      renderWorkspace();
+      renderJoinLab();
+      renderIsolationLab();
+      renderWalLab();
+      renderErLab();
+      renderStorageLab();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function() {
+      initApp();
+    });
+  </script>
+</body>
+</html>
